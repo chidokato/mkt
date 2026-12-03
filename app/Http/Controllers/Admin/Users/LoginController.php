@@ -54,16 +54,9 @@ class LoginController extends Controller
                 ->first();
 
     if ($user && Auth::attempt(['email' => $user->email, 'password' => $request->input('password')], $remember)) {
+        $request->session()->regenerate();
 
-        $permission = (int) Auth::user()->permission;
-
-        // permission < 6 => vào admin
-        if ($permission < 6) {
-            return redirect()->route('admin'); // đổi route theo dashboard admin của bạn
-        }
-
-        // permission = 6 => ra trang người dùng
-        return redirect()->route('account.dashboard.main'); // đổi route theo trang user của bạn
+        return redirect()->route('account.dashboard.main');
     }
 
     Session::flash('error', 'Email hoặc Password không đúng');
@@ -180,10 +173,14 @@ class LoginController extends Controller
         // echo "ok";
     }
 
-    public function logout()
+    public function logout(Request $request)
     {
         Auth::logout();
-        return redirect()->route('dangnhap');
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        $portal = rtrim((string) env('SSO_PORTAL_URL', 'https://indochinerealestate.vn'), '/');
+        return redirect()->away($portal . '/sso/logout');
     }
 
     public function showForgetPasswordForm()

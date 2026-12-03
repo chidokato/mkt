@@ -24,9 +24,13 @@ class SsoClientController extends Controller
         $employeeCode = trim((string) ($payload['employee_code'] ?? ''));
         abort_if($employeeCode === '', 403, 'Thiếu Mã nhân viên từ SSO.');
 
+        // Xử lý danh tính người dùng qua Mã nhân viên (employee_code) làm chuẩn kết nối
         $user = User::where('employee_code', $employeeCode)->first();
         if (!$user && !empty($payload['email'])) {
-            $user = User::where('email', strtolower($payload['email']))->first();
+            $emailLower = strtolower(trim((string) $payload['email']));
+            $user = User::whereRaw('LOWER(email) = ?', [$emailLower])
+                ->orWhereRaw('LOWER(secondary_email) = ?', [$emailLower])
+                ->first();
         }
 
         if (!$user) {
@@ -36,26 +40,40 @@ class SsoClientController extends Controller
             $user->yourname = $payload['name'] ?? $employeeCode;
             $user->email = !empty($payload['email']) ? strtolower($payload['email']) : ($employeeCode . '@sso.local');
             $user->phone = $payload['phone'] ?? null;
+            $user->avatar = $payload['avatar'] ?? null;
             $user->password = Hash::make(Str::random(24));
             $user->permission = 6;
             $user->status = 'active';
             $user->save();
         } else {
             $user->employee_code = $employeeCode;
+            if (empty($user->name) && !empty($payload['name'])) {
+                $user->name = $payload['name'];
+            }
+            if (empty($user->yourname) && !empty($payload['name'])) {
+                $user->yourname = $payload['name'];
+            }
             if (!empty($payload['email'])) {
-                $emailLower = strtolower($payload['email']);
-                if (!User::where('email', $emailLower)->where('id', '!=', $user->id)->exists()) {
+                $emailLower = strtolower(trim((string) $payload['email']));
+                if (!User::whereRaw('LOWER(email) = ?', [$emailLower])->where('id', '!=', $user->id)->exists()) {
                     $user->email = $emailLower;
                 }
             }
             if (!empty($payload['phone'])) {
                 $user->phone = $payload['phone'];
             }
+            if (!empty($payload['avatar']) && empty($user->avatar)) {
+                $user->avatar = $payload['avatar'];
+            }
             $user->save();
         }
 
         Auth::login($user, true);
         $request->session()->regenerate();
+        session([
+            'sso_employee_code' => $employeeCode,
+            'sso_logged_in' => true,
+        ]);
 
         if (\Illuminate\Support\Facades\Route::has('admin') && (int) ($user->permission ?? 6) < 6) {
             return redirect()->route('admin');

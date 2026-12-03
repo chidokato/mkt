@@ -154,18 +154,18 @@ class GoogleController extends Controller
     {
         Auth::login($user, true);
 
-        if ($user->permission < 6) {
-            return redirect()->route('admin');
+        if ((int) $user->permission < 6) {
+            return redirect()->route('account.dashboard.main');
         }
 
         if ((int) $user->permission === 6) {
             if ($user->status === 'active') {
-                return redirect()->route('account.profile.edit');
+                return redirect()->route('account.dashboard.main');
             }
 
             Auth::logout();
 
-            return redirect()->route('dangnhap')->with(
+            return redirect()->route('dangnhap', ['local' => 1])->with(
                 'center_warning',
                 'Bạn đã kết nối vào hệ thống thành công. Do hệ thống chỉ lưu hành nội bộ. Bạn cần liên hệ Admin để cấp quyền truy cập cao hơn ! Admin: 0977572947'
             );
@@ -173,7 +173,7 @@ class GoogleController extends Controller
 
         Auth::logout();
 
-        return redirect()->route('dangnhap')->with('error', 'Tài khoản không hợp lệ');
+        return redirect()->route('dangnhap', ['local' => 1])->with('error', 'Tài khoản không hợp lệ');
     }
 
     private function syncGoogleData(User $user, $googleUser): void

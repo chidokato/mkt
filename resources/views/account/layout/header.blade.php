@@ -68,7 +68,7 @@
 
               <div class="dropdown-divider"></div>
 
-              <a class="dropdown-item" href="{{asset('')}}logout">
+              <a class="dropdown-item" href="{{ route('logout') }}">
                 <span class="text-truncate pr-2" title="Sign out">Sign out</span>
               </a>
             </div>
