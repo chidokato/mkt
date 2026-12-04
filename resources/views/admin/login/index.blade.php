@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title></title>
+    <title>Đăng nhập quản trị | Indochine MKT</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" >
     <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"rel="stylesheet"/>
@@ -49,14 +49,23 @@
                   <h4 class="mt-1 mb-5 pb-1">Đăng nhập vào trang quản trị</h4>
                 </div>
                 @include('admin.alert')
+                @if ($errors->any())
+                  <div class="alert alert-danger">
+                    <ul class="mb-0 pl-3">
+                      @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                      @endforeach
+                    </ul>
+                  </div>
+                @endif
                 
-                <form action="{{ url('admin') }}" method="POST">
+                <form action="{{ route('admin.login.post') }}" method="POST">
                   @csrf
-                  <p>Vui lòng đăng nhập bằng tài khoản của bạn</p>
+                  <p>Vui lòng đăng nhập bằng tài khoản quản trị của bạn</p>
 
                   <div class="form-outline mb-4">
-                    <input type="email" name="email" id="email" class="form-control" placeholder="Địa chỉ email" required />
-                    <label class="form-label" for="email">Tên đăng nhập</label>
+                    <input type="email" name="email" id="email" class="form-control" value="{{ old('email') }}" placeholder="Địa chỉ email" required />
+                    <label class="form-label" for="email">Email đăng nhập</label>
                   </div>
 
                   <div class="form-outline mb-4">
@@ -65,7 +74,7 @@
                   </div>
 
                   <div class="form-check mb-4">
-                      <input class="form-check-input" type="checkbox" name="remember" id="remember" />
+                      <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }} />
                       <label class="form-check-label" for="remember"> Ghi nhớ đăng nhập </label>
                   </div>
 

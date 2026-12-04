@@ -49,7 +49,7 @@
   @media (min-width: 992px) {
     .user-filter-row {
       display: grid;
-      grid-template-columns: minmax(180px, 1.8fr) minmax(160px, 1.2fr) minmax(140px, 1fr) minmax(140px, 1fr) minmax(140px, 1fr) auto;
+      grid-template-columns: minmax(170px, 1.6fr) minmax(150px, 1.2fr) minmax(130px, 1fr) minmax(130px, 1fr) minmax(130px, 1fr) minmax(130px, 1fr) auto;
       gap: 12px;
       align-items: end;
     }
@@ -89,23 +89,16 @@
         <button type="button" class="btn btn-success mr-2" data-toggle="modal" data-target="#importKpiModal">
           <i class="tio-upload-on-cloud mr-1"></i> Upload KPI
         </button>
-        <a class="btn btn-primary" href="{{ route('account.users.create', ['type' => $type]) }}">
+        <a class="btn btn-primary" href="{{ route('account.users.create') }}">
           <i class="tio-add mr-1"></i> Thêm người dùng
         </a>
       </div>
     </div>
   </div>
 
-  <div class="mb-3">
-    <div class="btn-group" role="group" aria-label="User type switch">
-      <a href="{{ route('account.users.index') }}" class="btn {{ $type === 'admin' ? 'btn-primary' : 'btn-white' }}">Admin</a>
-      <a href="{{ route('account.users.members') }}" class="btn {{ $type === 'member' ? 'btn-primary' : 'btn-white' }}">Member</a>
-    </div>
-  </div>
-
   <div class="card mb-3">
     <div class="card-header">
-      <form method="GET" action="{{ $type === 'member' ? route('account.users.members') : route('account.users.index') }}">
+      <form id="userFilterForm" method="GET" action="{{ route('account.users.index') }}">
         <div class="row align-items-end user-filter-row">
           <div class="col-12 col-md-6 mb-2 user-filter-key">
             <input type="text" name="key" value="{{ request('key') }}" class="form-control" placeholder="Mã NV / tên / email / email phụ / số điện thoại">
@@ -131,6 +124,15 @@
               <option value="3" {{ request('rank') === '3' ? 'selected' : '' }}>Nhân viên</option>
             </select>
           </div>
+          <div class="col-12 col-md-3 mb-2 user-filter-permission">
+            <select class="form-control" name="permission">
+              <option value="">Tất cả loại TK</option>
+              <option value="1" {{ request('permission') === '1' ? 'selected' : '' }}>SuperAdmin</option>
+              <option value="2" {{ request('permission') === '2' ? 'selected' : '' }}>Admin</option>
+              <option value="3" {{ request('permission') === '3' ? 'selected' : '' }}>Editor</option>
+              <option value="6" {{ request('permission') === '6' ? 'selected' : '' }}>Member</option>
+            </select>
+          </div>
           <div class="col-12 col-md-3 mb-2 user-filter-mkt">
             <select class="form-control" name="allow_marketing">
               <option value="">Tất cả trạng thái MKT</option>
@@ -140,111 +142,15 @@
           </div>
           <div class="col-12 col-md-6 mb-2 user-filter-actions">
             <div class="d-flex flex-wrap">
-              <button type="submit" class="btn btn-primary mr-2 mb-2">Tìm kiếm</button>
-              <a href="{{ $type === 'member' ? route('account.users.members') : route('account.users.index') }}" class="btn btn-white mb-2">Reset</a>
+              <a href="{{ route('account.users.index') }}" id="resetUserFilterBtn" class="btn btn-white mb-2">Reset</a>
             </div>
           </div>
         </div>
       </form>
     </div>
 
-    <div class="table-responsive">
-      <table class="table table-lg table-thead-bordered table-nowrap table-align-middle card-table">
-        <thead class="thead-light">
-          <tr>
-            <th>ID</th>
-            <th>Mã NV</th>
-            <th>Họ tên</th>
-            <th>Email</th>
-            <th>Email phụ</th>
-            <th>Phòng / nhóm</th>
-            <th>Sàn / chi nhánh</th>
-            <th>Công ty</th>
-            <th>Chức vụ</th>
-            <th>KPI</th>
-            <th>Trạng thái</th>
-            <th>MKT</th>
-            <th>Ngày tạo</th>
-            <th class="text-right"></th>
-          </tr>
-        </thead>
-        <tbody>
-          @forelse($users as $item)
-          <tr>
-            <td>{{ $item->id }}</td>
-            <td>{{ $item->employee_code }}</td>
-            <td>{{ $item->yourname }}</td>
-            <td>{{ $item->email }}</td>
-            <td>{{ $item->secondary_email ?: '--' }}</td>
-            <td>{{ $item->department?->name ?: '--' }}</td>
-            <td>{{ $item->departmentlv2?->name ?: '--' }}</td>
-            <td>{{ $item->departmentlv1?->name ?: '--' }}</td>
-            <td>
-              @if((int) $item->rank === 1)
-                Giám đốc
-              @elseif((int) $item->rank === 2)
-                Trưởng phòng
-              @elseif((int) $item->rank === 3)
-                Nhân viên
-              @else
-                --
-              @endif
-            </td>
-            <td>{{ $item->kpi ?: '--' }}</td>
-            <td>
-                <div class="d-inline-flex align-items-center">
-                  <label class="user-status-switch">
-                    <input
-                      type="checkbox"
-                      class="js-user-status-toggle"
-                      data-url="{{ route('account.users.toggleStatus', $item) }}"
-                      {{ $item->status === 'active' ? 'checked' : '' }}
-                    >
-                    <span class="user-status-switch__slider"></span>
-                  </label>
-                </div>
-            </td>
-            <td>
-                <div class="d-inline-flex align-items-center">
-                  <label class="user-status-switch">
-                    <input
-                      type="checkbox"
-                      class="js-user-marketing-toggle"
-                      data-url="{{ route('account.users.toggleMarketing', $item) }}"
-                      {{ $item->allow_marketing ? 'checked' : '' }}
-                    >
-                    <span class="user-status-switch__slider"></span>
-                  </label>
-                </div>
-            </td>
-            <td>{{ $item->created_at }}</td>
-            <td class="text-right">
-              <a href="{{ route('account.users.edit', $item) }}" class="btn btn-sm btn-white">Sửa</a>
-              <form action="{{ route('account.users.destroy', $item) }}" method="POST" class="d-inline">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bạn muốn xóa người dùng này?')">Xóa</button>
-              </form>
-            </td>
-          </tr>
-          @empty
-          <tr>
-            <td colspan="12" class="text-center text-muted">Không có người dùng phù hợp.</td>
-          </tr>
-          @endforelse
-        </tbody>
-      </table>
-    </div>
-
-    <div class="card-footer">
-      <div class="row align-items-center">
-        <div class="col-sm mb-2 mb-sm-0 text-muted">
-          Hiển thị {{ $users->firstItem() ?? 0 }} - {{ $users->lastItem() ?? 0 }} / {{ $users->total() }} bản ghi
-        </div>
-        <div class="col-sm-auto">
-          {{ $users->links() }}
-        </div>
-      </div>
+    <div id="usersTableContainer" style="transition: opacity .15s ease;">
+      @include('account.users._table', ['users' => $users])
     </div>
   </div>
   <!-- Modal Import KPI -->
@@ -280,6 +186,118 @@
 
 @section('js')
 <script>
+(function () {
+  const filterForm = document.getElementById('userFilterForm');
+  const tableContainer = document.getElementById('usersTableContainer');
+  const resetBtn = document.getElementById('resetUserFilterBtn');
+
+  if (!filterForm || !tableContainer) {
+    return;
+  }
+
+  let debounceTimer = null;
+  let activeController = null;
+
+  function buildFilterUrl() {
+    const url = new URL(filterForm.action, window.location.origin);
+    const formData = new FormData(filterForm);
+
+    for (const [key, value] of formData.entries()) {
+      const trimmed = String(value).trim();
+      if (trimmed !== '') {
+        url.searchParams.set(key, trimmed);
+      }
+    }
+
+    return url.toString();
+  }
+
+  function fetchUsers(targetUrl) {
+    if (activeController) {
+      activeController.abort();
+    }
+
+    activeController = new AbortController();
+    tableContainer.style.opacity = '0.55';
+
+    fetch(targetUrl, {
+      method: 'GET',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'Accept': 'application/json'
+      },
+      signal: activeController.signal
+    })
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || typeof data.html !== 'string') {
+          throw new Error('Không thể tải danh sách người dùng');
+        }
+
+        tableContainer.innerHTML = data.html;
+        window.history.replaceState({}, '', targetUrl);
+      })
+      .catch((error) => {
+        if (error.name === 'AbortError') {
+          return;
+        }
+        if (typeof showToast === 'function') {
+          showToast('error', error.message || 'Có lỗi xảy ra khi lọc dữ liệu');
+        }
+      })
+      .finally(() => {
+        tableContainer.style.opacity = '1';
+      });
+  }
+
+  const keyInput = filterForm.querySelector('input[name="key"]');
+  if (keyInput) {
+    keyInput.addEventListener('input', function () {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function () {
+        fetchUsers(buildFilterUrl());
+      }, 300);
+    });
+  }
+
+  filterForm.querySelectorAll('select').forEach(function (select) {
+    select.addEventListener('change', function () {
+      clearTimeout(debounceTimer);
+      fetchUsers(buildFilterUrl());
+    });
+  });
+
+  filterForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    clearTimeout(debounceTimer);
+    fetchUsers(buildFilterUrl());
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function (event) {
+      event.preventDefault();
+      clearTimeout(debounceTimer);
+      filterForm.reset();
+      filterForm.querySelectorAll('input[type="text"]').forEach(function (input) {
+        input.value = '';
+      });
+      filterForm.querySelectorAll('select').forEach(function (select) {
+        select.selectedIndex = 0;
+      });
+      fetchUsers(filterForm.action);
+    });
+  }
+
+  tableContainer.addEventListener('click', function (event) {
+    const pageLink = event.target.closest('.pagination a');
+    if (!pageLink) {
+      return;
+    }
+    event.preventDefault();
+    fetchUsers(pageLink.href);
+  });
+})();
+
 document.addEventListener('change', function (event) {
   const toggle = event.target.closest('.js-user-status-toggle');
 

@@ -62,7 +62,7 @@
 
     <div class="table-responsive">
       <?php if(count($posts) > 0): ?>
-      <table id="duanTable" class="table table-lg table-borderless table-thead-bordered table-nowrap table-align-middle card-table">
+      <table id="duanTable" class="table table-lg table-thead-bordered table-nowrap table-align-middle card-table">
         <thead class="thead-light">
           <tr>
             <th>Tên dự án</th>
@@ -75,9 +75,7 @@
         <tbody>
           <?php $__currentLoopData = $posts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $val): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
           <tr>
-            <td>
-              <input class="form-control form-control-sm change-input" style="min-width: 260px;" type="text" name="name" value="<?php echo e($val->name); ?>" data-id="<?php echo e($val->id); ?>">
-            </td>
+            <td><?php echo e($val->name); ?></td>
             <td>
               <select class="form-control form-control-sm rate-select" style="width: 100px;" data-id="<?php echo e($val->id); ?>">
                 <option value="">...</option>
@@ -95,12 +93,10 @@
             <td><?php echo e(date_format($val->updated_at, "d/m/Y")); ?></td>
             <td><?php echo e($val->User?->yourname); ?></td>
             <td class="text-right">
-              <form action="<?php echo e(route('duan.destroy', [$val->id])); ?>" method="POST" class="d-inline-block">
+              <form action="<?php echo e(route('duan.destroy', [$val->id])); ?>" method="POST" class="d-inline">
                 <?php echo method_field('DELETE'); ?>
                 <?php echo csrf_field(); ?>
-                <button type="submit" class="btn btn-xs btn-white text-danger" onclick="return confirm('Bạn muốn xóa bản ghi ?')" title="Xóa">
-                  <i class="tio-delete-outlined"></i>
-                </button>
+                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bạn muốn xóa bản ghi ?')">Xóa</button>
               </form>
             </td>
           </tr>
@@ -162,50 +158,6 @@ $(document).on('change', '.rate-select', function () {
                 confirmButtonText: 'Đã hiểu'
             });
         }
-    });
-});
-
-$(document).ready(function () {
-    $(document).on('keydown', '.change-input', function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault();
-            return false;
-        }
-    });
-
-    $('.change-input').on('blur', function () {
-        var id = $(this).data('id');
-        var name = $(this).val();
-
-        $.ajax({
-            url: 'duan/' + id + '/update-name',
-            type: 'POST',
-            data: {
-                _token: '<?php echo e(csrf_token()); ?>',
-                name: name
-            },
-            success: function (response) {
-                if (response.success) {
-                    Swal.fire({
-                        toast: true,
-                        position: 'bottom-end',
-                        icon: 'success',
-                        title: response.message,
-                        showConfirmButton: false,
-                        timer: 2000,
-                        timerProgressBar: true
-                    });
-                }
-            },
-            error: function (xhr) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Lỗi',
-                    text: xhr.responseJSON?.message || 'Có lỗi xảy ra!',
-                    confirmButtonText: 'Đã hiểu'
-                });
-            }
-        });
     });
 });
 

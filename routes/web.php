@@ -38,6 +38,17 @@ Route::get('login', fn() => redirect()->route('dangnhap'))->name('login');
 Route::get('sso/callback', [\App\Http\Controllers\SsoClientController::class, 'callback'])->name('sso.callback');
 Route::get('logout', [LoginController::class, 'logout'])->name('logout');
 
+// Admin local login routes
+Route::get('admin', function () {
+    if (auth()->check() && (int) (auth()->user()->permission ?? 6) <= 2) {
+        return redirect()->route('account.users.index');
+    }
+    return redirect()->route('admin.login');
+});
+Route::post('admin', [LoginController::class, 'store']);
+Route::get('admin/login', [LoginController::class, 'index'])->name('admin.login');
+Route::post('admin/login', [LoginController::class, 'store'])->name('admin.login.post');
+
 Route::get('auth/google', [GoogleController::class, 'redirectToGoogle'])->name('google.redirect');
 Route::get('auth/google/callback', [GoogleController::class, 'handleGoogleCallback'])->name('google.callback');
 Route::get('auth/google/complete-profile', [GoogleController::class, 'showCompleteProfileForm'])->name('google.complete.form');
@@ -123,18 +134,28 @@ Route::middleware(['user'])->group(function () {
     Route::post('wallet/transfer', [WalletController::class, 'bulkTransferSubmit'])->name('wallet.bulk.submit');
     Route::post('wallet/transactions/{id}/recall', [WalletController::class, 'recallTransfer'])->name('wallet.transactions.recall');
 
-    Route::get('wallets', [WalletController::class, 'wallets'])->name('account.wallets');
-    Route::get('wallets/{wallet}/histories', [WalletController::class, 'histories'])->name('wallets.histories');
-    Route::get('wallets/{wallet}/detail', [WalletController::class, 'detail'])->name('wallets.detail');
-    Route::post('wallets/{wallet}/update-held-balance', [WalletController::class, 'updateHeldBalance'])->name('wallets.updateHeldBalance');
-    Route::post('wallets/{wallet}/update-balance', [WalletController::class, 'updateBalance'])->name('wallets.updateBalance');
-
     Route::get('deposits', [DepositController::class, 'index'])->name('deposits.index');
     Route::post('deposits/{deposit}/update-status', [DepositController::class, 'updateStatus'])->name('deposits.updateStatus');
     Route::post('deposits/{deposit}/bank-name', [DepositController::class, 'updateBankName'])->name('deposits.updateBankName');
     Route::post('deposits/{deposit}/upload', [DepositController::class, 'depositUploadProofAdmin'])->name('deposits.upload');
     Route::get('withdrawals', [WithdrawalController::class, 'index'])->name('withdrawals.index');
     Route::post('withdrawals/{withdrawal}/process', [WithdrawalController::class, 'process'])->name('withdrawals.process');
+
+    // Invite
+    Route::get('invite', [InviteController::class, 'create'])->name('invite.create');
+    Route::post('invite', [InviteController::class, 'store'])->name('invite.store');
+    Route::get('invite/{invite}/download', [InviteController::class, 'download'])->name('invite.download');
+});
+
+// Admin Config & Categories (under /admin)
+Route::post('/upload', [UploadController::class, 'upload'])->name('upload');
+Route::prefix('admin')->middleware(['user', 'admin:2'])->group(function () {
+    // Wallet management
+    Route::get('wallets', [WalletController::class, 'wallets'])->name('account.wallets');
+    Route::get('wallets/{wallet}/histories', [WalletController::class, 'histories'])->name('wallets.histories');
+    Route::get('wallets/{wallet}/detail', [WalletController::class, 'detail'])->name('wallets.detail');
+    Route::post('wallets/{wallet}/update-held-balance', [WalletController::class, 'updateHeldBalance'])->name('wallets.updateHeldBalance');
+    Route::post('wallets/{wallet}/update-balance', [WalletController::class, 'updateBalance'])->name('wallets.updateBalance');
 
     // Task Cost Period
     Route::get('statistical', [TaskCostPeriodController::class, 'index'])->name('task_cost_period.index');
@@ -147,7 +168,7 @@ Route::middleware(['user'])->group(function () {
 
     // User management
     Route::get('users', [UserManagementController::class, 'index'])->name('account.users.index');
-    Route::get('users/members', [UserManagementController::class, 'members'])->name('account.users.members');
+    Route::get('users/members', fn () => redirect()->route('account.users.index'));
     Route::get('users/create', [UserManagementController::class, 'create'])->name('account.users.create');
     Route::post('users', [UserManagementController::class, 'store'])->name('account.users.store');
     Route::get('users/{user}/edit', [UserManagementController::class, 'edit'])->name('account.users.edit');
@@ -157,15 +178,7 @@ Route::middleware(['user'])->group(function () {
     Route::post('users/{user}/toggle-marketing', [UserManagementController::class, 'toggleMarketing'])->name('account.users.toggleMarketing');
     Route::post('users/import-kpi', [UserManagementController::class, 'importKpi'])->name('account.users.importKpi');
 
-    // Invite
-    Route::get('invite', [InviteController::class, 'create'])->name('invite.create');
-    Route::post('invite', [InviteController::class, 'store'])->name('invite.store');
-    Route::get('invite/{invite}/download', [InviteController::class, 'download'])->name('invite.download');
-});
-
-// Config & Categories (moved out of /admin, protected by admin:2)
-Route::post('/upload', [UploadController::class, 'upload'])->name('upload');
-Route::middleware(['user', 'admin:2'])->group(function () {
+    // Categories
     Route::resource('departments', DepartmentController::class);
     Route::get('departments/{id}/duplicate', [DepartmentController::class, 'duplicate'])->name('departments.duplicate');
     Route::post('departments/{id}/update-name', [DepartmentController::class, 'updateName'])->name('departments.updateName');

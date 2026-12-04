@@ -25,7 +25,7 @@
   <div class="card">
     <div class="table-responsive">
       @if(count($departments) > 0)
-      <table class="table table-lg table-borderless table-thead-bordered table-nowrap table-align-middle card-table">
+      <table class="table table-lg table-thead-bordered table-nowrap table-align-middle card-table">
         <thead class="thead-light">
           <tr>
             <th></th>
@@ -55,28 +55,17 @@ function dequymenu($menulist, $parent = 0, $str = '')
             ?>
             <tr>
               <td>{!! isset($val->img) ? '<img data-action="zoom" src="data/menu/'.$val->img.'" class="avatar avatar-xs" alt="">' : '' !!}</td>
-              <td>
-                <div class="d-flex align-items-center">
-                  @if($str)<span class="text-muted mr-2">{{ $str }}</span>@endif
-                  <input class="form-control form-control-sm change-input" style="max-width: 280px;" type="text" name="name" value="{{ $val->name }}" data-id="{{ $val->id }}">
-                </div>
-              </td>
+              <td>{{ $str }}{{ $val->name }}</td>
               <td>{{ $val->code }}</td>
               <td>{{ $val->user?->name }}</td>
               <td>{{ date('d/m/Y', strtotime($val->created_at)) }}</td>
               <td class="text-right">
-                <a href="{{ route('departments.duplicate', $val->id) }}" class="btn btn-xs btn-white mr-1" title="Nhân bản">
-                  <i class="tio-copy"></i>
-                </a>
-                <a href="{{ route('departments.edit', $val) }}" class="btn btn-xs btn-white mr-1" title="Sửa">
-                  <i class="tio-edit"></i>
-                </a>
-                <form action="{{ route('departments.destroy', $val) }}" method="POST" class="d-inline-block">
+                <a href="{{ route('departments.duplicate', $val->id) }}" class="btn btn-sm btn-white">Nhân bản</a>
+                <a href="{{ route('departments.edit', $val) }}" class="btn btn-sm btn-white">Sửa</a>
+                <form action="{{ route('departments.destroy', $val) }}" method="POST" class="d-inline">
                   @csrf
                   @method('DELETE')
-                  <button type="submit" onclick="return confirm('Bạn chắc chắn?')" class="btn btn-xs btn-white text-danger" title="Xóa">
-                    <i class="tio-delete-outlined"></i>
-                  </button>
+                  <button type="submit" onclick="return confirm('Bạn chắc chắn?')" class="btn btn-sm btn-danger">Xóa</button>
                 </form>
               </td>
             </tr>
@@ -86,45 +75,4 @@ function dequymenu($menulist, $parent = 0, $str = '')
     }
 }
 ?>
-@endsection
-
-@section('js')
-<script>
-$(document).ready(function () {
-    $('.change-input').on('blur', function () {
-        var id = $(this).data('id');
-        var name = $(this).val();
-
-        $.ajax({
-            url: 'departments/' + id + '/update-name',
-            type: 'POST',
-            data: {
-                _token: '{{ csrf_token() }}',
-                name: name
-            },
-            success: function (response) {
-                if (response.success) {
-                    Swal.fire({
-                        toast: true,
-                        position: 'bottom-end',
-                        icon: 'success',
-                        title: response.message,
-                        showConfirmButton: false,
-                        timer: 2000,
-                        timerProgressBar: true
-                    });
-                }
-            },
-            error: function (xhr) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Lỗi',
-                    text: xhr.responseJSON?.message || 'Có lỗi xảy ra!',
-                    confirmButtonText: 'Đã hiểu'
-                });
-            }
-        });
-    });
-});
-</script>
 @endsection

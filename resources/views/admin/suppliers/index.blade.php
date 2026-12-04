@@ -25,7 +25,7 @@
   <div class="card">
     <div class="table-responsive">
       @if(count($suppliers) > 0)
-      <table class="table table-lg table-borderless table-thead-bordered table-nowrap table-align-middle card-table">
+      <table class="table table-lg table-thead-bordered table-nowrap table-align-middle card-table">
         <thead class="thead-light">
           <tr>
             <th></th>
@@ -56,26 +56,18 @@ function dequymenu($menulist, $parent = 0, $str = '')
             ?>
             <tr>
               <td>{!! isset($val->img) ? '<img data-action="zoom" src="data/menu/'.$val->img.'" class="avatar avatar-xs" alt="">' : '' !!}</td>
-              <td>
-                <a class="font-weight-bold text-dark" href="{{ route('suppliers.edit', $val) }}">{{ $str }}{{ $val->name }}</a>
-              </td>
+              <td>{{ $str }}{{ $val->name }}</td>
               <td>{{ $val->code }}</td>
-              <td><input type="text" value="{{ $val->view }}" class="form-control form-control-sm" style="max-width: 80px;" readonly></td>
+              <td>{{ $val->view }}</td>
               <td>{{ $val->user?->name }}</td>
               <td>{{ date('d/m/Y', strtotime($val->created_at)) }}</td>
               <td class="text-right">
-                <a href="{{ route('suppliers.duplicate', $val->id) }}" class="btn btn-xs btn-white mr-1" title="Nhân bản">
-                  <i class="tio-copy"></i>
-                </a>
-                <a href="{{ route('suppliers.edit', $val) }}" class="btn btn-xs btn-white mr-1" title="Sửa">
-                  <i class="tio-edit"></i>
-                </a>
-                <form action="{{ route('suppliers.destroy', $val) }}" method="POST" class="d-inline-block">
+                <a href="{{ route('suppliers.duplicate', $val->id) }}" class="btn btn-sm btn-white">Nhân bản</a>
+                <a href="{{ route('suppliers.edit', $val) }}" class="btn btn-sm btn-white">Sửa</a>
+                <form action="{{ route('suppliers.destroy', $val) }}" method="POST" class="d-inline">
                   @csrf
                   @method('DELETE')
-                  <button type="submit" onclick="return confirm('Bạn chắc chắn?')" class="btn btn-xs btn-white text-danger" title="Xóa">
-                    <i class="tio-delete-outlined"></i>
-                  </button>
+                  <button type="submit" onclick="return confirm('Bạn chắc chắn?')" class="btn btn-sm btn-danger">Xóa</button>
                 </form>
               </td>
             </tr>

@@ -18,9 +18,10 @@ class LoginController extends Controller
      */
     public function index()
     {
-        // $locale = Session::get('locale');
-        // $category = CategoryTranslation::where('locale', $locale)->orderBy('category_id', 'DESC')->get();
-        // return view('category.index', compact('category'));
+        if (Auth::check() && (int) (Auth::user()->permission ?? 6) <= 2) {
+            return redirect()->route('account.users.index');
+        }
+
         return view('admin.login.index');
     }
 
@@ -41,27 +42,49 @@ class LoginController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
-{
-    $this->validate($request, [
-        'email' => 'required|email',
-        'password' => 'required'
-    ]);
+    {
+        $this->validate($request, [
+            'email' => 'required|email',
+            'password' => 'required'
+        ]);
 
-    $remember = $request->boolean('remember');
+        $remember = $request->boolean('remember');
+        $loginEmail = trim((string) $request->input('email'));
 
-    $user = User::where('email', $request->input('email'))
-                ->orWhere('secondary_email', $request->input('email'))
-                ->first();
+        $user = User::where('email', $loginEmail)
+            ->orWhere('secondary_email', $loginEmail)
+            ->first();
 
-    if ($user && Auth::attempt(['email' => $user->email, 'password' => $request->input('password')], $remember)) {
-        $request->session()->regenerate();
+        if ($user && Auth::attempt(['email' => $user->email, 'password' => $request->input('password')], $remember)) {
+            $authenticatedUser = Auth::user();
 
-        return redirect()->route('account.dashboard.main');
+            if (($authenticatedUser->status ?? 'active') === 'inactive') {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                Session::flash('error', 'Tài khoản của bạn chưa được kích hoạt hoặc đã bị khóa.');
+                return redirect()->back()->withInput($request->only('email', 'remember'));
+            }
+
+            if ((int) ($authenticatedUser->permission ?? 6) > 2) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                Session::flash('error', 'Tài khoản không có quyền đăng nhập quản trị.');
+                return redirect()->back()->withInput($request->only('email', 'remember'));
+            }
+
+            $request->session()->regenerate();
+            $request->session()->put('admin_local_login', true);
+
+            return redirect()->intended(route('account.users.index'));
+        }
+
+        Session::flash('error', 'Email hoặc Password không đúng');
+        return redirect()->back()->withInput($request->only('email', 'remember'));
     }
-
-    Session::flash('error', 'Email hoặc Password không đúng');
-    return redirect()->back()->withInput($request->only('email', 'remember'));
-}
 
 
     public function showRegisterForm()
@@ -175,9 +198,16 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
+        $isAdminLocalLogin = (bool) $request->session()->get('admin_local_login', false);
+        $isSsoLoggedIn = (bool) $request->session()->get('sso_logged_in', false);
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($isAdminLocalLogin && !$isSsoLoggedIn) {
+            return redirect()->route('admin.login')->with('success', 'Đã đăng xuất khỏi tài khoản quản trị.');
+        }
 
         $portal = rtrim((string) env('SSO_PORTAL_URL', 'https://indochinerealestate.vn'), '/');
         return redirect()->away($portal . '/sso/logout');

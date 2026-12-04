@@ -30,6 +30,19 @@
         </div>
       </li>
 
+        @if(auth()->check() && (int) (auth()->user()->permission ?? 6) <= 2)
+        <li class="nav-item mr-2">
+          <a class="btn btn-icon rounded-circle d-inline-flex align-items-center justify-content-center"
+             href="{{ route('account.users.index') }}"
+             data-toggle="tooltip"
+             data-placement="bottom"
+             title="Trang quản trị (Admin)"
+             style="width: 36px; height: 36px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; border: 1px solid #1d4ed8; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);">
+            <i class="fas fa-user-shield" style="font-size: 15px;"></i>
+          </a>
+        </li>
+        @endif
+
         <li class="nav-item">
           <!-- Account -->
           <div class="hs-unfold">

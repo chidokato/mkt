@@ -22,44 +22,24 @@ class UserManagementController extends Controller
         $departments = Department::orderBy('name')->get();
         $departmentOptions = TreeHelper::buildOptions($departments, 0, '', $request->department_id);
 
-        $users = $this->applyUserFilters(
-            User::query()->where('permission', '<', 6),
-            $request
-        )
+        $users = $this->applyUserFilters(User::query(), $request)
             ->with(['department', 'departmentlv1', 'departmentlv2'])
             ->orderByDesc('id')
             ->paginate(30)
             ->withQueryString();
+
+        if ($request->ajax()) {
+            return response()->json([
+                'html' => view('account.users._table', [
+                    'users' => $users,
+                ])->render(),
+            ]);
+        }
 
         return view('account.users.index', [
             'pageTitle' => 'Quản lý người dùng',
             'users' => $users,
             'departmentOptions' => $departmentOptions,
-            'type' => 'admin',
-        ]);
-    }
-
-    public function members(Request $request)
-    {
-        $this->authorizeAccess();
-
-        $departments = Department::orderBy('name')->get();
-        $departmentOptions = TreeHelper::buildOptions($departments, 0, '', $request->department_id);
-
-        $users = $this->applyUserFilters(
-            User::query()->where('permission', 6),
-            $request
-        )
-            ->with(['department', 'departmentlv1', 'departmentlv2'])
-            ->orderByDesc('id')
-            ->paginate(30)
-            ->withQueryString();
-
-        return view('account.users.index', [
-            'pageTitle' => 'Quản lý thành viên',
-            'users' => $users,
-            'departmentOptions' => $departmentOptions,
-            'type' => 'member',
         ]);
     }
 
@@ -76,9 +56,7 @@ class UserManagementController extends Controller
             'departmentOptions' => $departmentOptions,
             'formAction' => route('account.users.store'),
             'formMethod' => 'POST',
-            'backRoute' => $request->query('type') === 'member'
-                ? route('account.users.members')
-                : route('account.users.index'),
+            'backRoute' => route('account.users.index'),
         ]);
     }
 
@@ -93,7 +71,7 @@ class UserManagementController extends Controller
         $this->fillUser($user, $validated, $department, true);
         $user->save();
 
-        return redirect($validated['permission'] == 6 ? route('account.users.members') : route('account.users.index'))
+        return redirect()->route('account.users.index')
             ->with('success', 'Thêm người dùng thành công');
     }
 
@@ -115,9 +93,7 @@ class UserManagementController extends Controller
             'departmentOptions' => $departmentOptions,
             'formAction' => route('account.users.update', $user),
             'formMethod' => 'PUT',
-            'backRoute' => (int) $user->permission === 6
-                ? route('account.users.members')
-                : route('account.users.index'),
+            'backRoute' => route('account.users.index'),
         ]);
     }
 
@@ -142,13 +118,9 @@ class UserManagementController extends Controller
             return redirect()->back()->with('error', 'Không thể xóa tài khoản đang đăng nhập');
         }
 
-        $targetRoute = (int) $user->permission === 6
-            ? route('account.users.members')
-            : route('account.users.index');
-
         $user->delete();
 
-        return redirect($targetRoute)->with('success', 'Xóa người dùng thành công');
+        return redirect()->route('account.users.index')->with('success', 'Xóa người dùng thành công');
     }
 
     public function toggleStatus(User $user, Request $request)
@@ -274,6 +246,10 @@ class UserManagementController extends Controller
 
         if ($request->filled('rank')) {
             $query->where('rank', $request->rank);
+        }
+
+        if ($request->filled('permission')) {
+            $query->where('permission', $request->permission);
         }
 
         if ($request->filled('allow_marketing')) {
