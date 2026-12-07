@@ -119,7 +119,8 @@
               'departments.*',
               'suppliers.*',
               'channels.*',
-              'duan.*'
+              'duan.*',
+              'admin.impersonate.*'
             );
           ?>
           <?php if($isAdminArea): ?>
@@ -175,6 +176,14 @@
               <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">Kênh chạy</span>
             </a>
           </li>
+          <?php if((int) (auth()->user()->permission ?? 6) <= 1): ?>
+          <li class="nav-item">
+            <a class="js-nav-tooltip-link nav-link <?php echo e(request()->routeIs('admin.impersonate.*') ? 'active' : ''); ?>" href="<?php echo e(route('admin.impersonate.index')); ?>" title="Đăng nhập danh nghĩa" data-placement="left">
+              <i class="tio-sign-in nav-icon"></i>
+              <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">Đăng nhập danh nghĩa</span>
+            </a>
+          </li>
+          <?php endif; ?>
           <?php endif; ?>
           <?php endif; ?>
         </ul>

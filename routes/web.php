@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\Users\LoginController;
+use App\Http\Controllers\Admin\ImpersonateController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\ChannelController;
@@ -145,6 +146,9 @@ Route::middleware(['user'])->group(function () {
     Route::get('invite', [InviteController::class, 'create'])->name('invite.create');
     Route::post('invite', [InviteController::class, 'store'])->name('invite.store');
     Route::get('invite/{invite}/download', [InviteController::class, 'download'])->name('invite.download');
+
+    // Leave impersonation
+    Route::post('impersonate/leave', [ImpersonateController::class, 'leave'])->name('impersonate.leave');
 });
 
 // Admin Config & Categories (under /admin)
@@ -193,4 +197,8 @@ Route::prefix('admin')->middleware(['user', 'admin:2'])->group(function () {
     Route::resource('duan', DuanController::class);
     Route::post('duan/update-rate', [DuanController::class, 'updateRate'])->name('duan.updateRate');
     Route::post('duan/{id}/update-name', [DuanController::class, 'updateName'])->name('duan.updateName');
+
+    // Impersonate user (SuperAdmin only)
+    Route::get('impersonate', [ImpersonateController::class, 'index'])->name('admin.impersonate.index');
+    Route::post('impersonate/{user}', [ImpersonateController::class, 'start'])->name('admin.impersonate.start');
 });

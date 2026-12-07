@@ -36,6 +36,27 @@
 <?php echo $__env->make('account.layout.menu', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
 
 <main id="content" role="main" class="main pointer-event bg-light">
+<?php if(session()->has('impersonator_id') && Auth::check()): ?>
+<div class="alert alert-warning d-flex align-items-center justify-content-between mb-0 rounded-0" role="alert" style="border-left: 4px solid #f59e0b;">
+  <div>
+    <i class="tio-user-outlined mr-1"></i>
+    <strong>Chế độ đăng nhập danh nghĩa:</strong>
+    Bạn đang thao tác với tư cách
+    <strong><?php echo e(Auth::user()->yourname ?: Auth::user()->email); ?></strong>
+    <?php if(Auth::user()->employee_code): ?>
+      (<?php echo e(Auth::user()->employee_code); ?>)
+    <?php endif; ?>
+    - <?php echo e(Auth::user()->email); ?>
+
+  </div>
+  <form method="POST" action="<?php echo e(route('impersonate.leave')); ?>" class="mb-0 ml-3">
+    <?php echo csrf_field(); ?>
+    <button type="submit" class="btn btn-sm btn-dark">
+      <i class="tio-sign-out mr-1"></i> Quay lại SuperAdmin
+    </button>
+  </form>
+</div>
+<?php endif; ?>
 <?php if($sumPrice > 0): ?>
 <div class="row-alert">
 	<div>

@@ -36,6 +36,26 @@
 @include('account.layout.menu')
 
 <main id="content" role="main" class="main pointer-event bg-light">
+@if(session()->has('impersonator_id') && Auth::check())
+<div class="alert alert-warning d-flex align-items-center justify-content-between mb-0 rounded-0" role="alert" style="border-left: 4px solid #f59e0b;">
+  <div>
+    <i class="tio-user-outlined mr-1"></i>
+    <strong>Chế độ đăng nhập danh nghĩa:</strong>
+    Bạn đang thao tác với tư cách
+    <strong>{{ Auth::user()->yourname ?: Auth::user()->email }}</strong>
+    @if(Auth::user()->employee_code)
+      ({{ Auth::user()->employee_code }})
+    @endif
+    - {{ Auth::user()->email }}
+  </div>
+  <form method="POST" action="{{ route('impersonate.leave') }}" class="mb-0 ml-3">
+    @csrf
+    <button type="submit" class="btn btn-sm btn-dark">
+      <i class="tio-sign-out mr-1"></i> Quay lại SuperAdmin
+    </button>
+  </form>
+</div>
+@endif
 @if($sumPrice > 0)
 <div class="row-alert">
 	<div>
