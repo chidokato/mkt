@@ -19,34 +19,89 @@
 
     <div class="row gx-2 gx-lg-3">
         <div class="col-lg-12 mb-3 mb-lg-12">
-            <div class="card h-100">
+            <div class="card h-100 bg-transparent-mobile">
                 <form method="GET" action="{{ url()->current() }}">
-                    <div class="card-header">
-                        <div class="row align-items-center flex-grow-1 g-2">
-                            <div class="col-lg-4">
+                    <div class="card-header bg-white mb-2 mb-md-0" style="border-radius: 16px;">
+                        <div class="row align-items-center flex-grow-1" style="margin-left: -4px; margin-right: -4px;">
+                            <div class="col-lg-4 mb-2 mb-lg-0" style="padding: 0 4px;">
                                 <input type="text"
                                        name="key"
                                        value="{{ request('key') }}"
                                        class="form-control"
-                                       placeholder="T&#236;m m&#227; nh&#226;n vi&#234;n / t&#234;n...">
+                                       placeholder="Tìm mã nhân viên / tên...">
                             </div>
 
-                            <div class="col-lg-4">
-                                <select name="department_id" class="form-control">
-                                    <option value="">-- Nh&#243;m/Ph&#242;ng (&#273;&#7879; quy) --</option>
+                            <div class="col-8 col-lg-4 mb-0" style="padding: 0 4px;">
+                                <select name="department_id" class="form-control select2">
+                                    <option value="">-- Nhóm/Phòng --</option>
                                     {!! $departmentOptions !!}
                                 </select>
                             </div>
 
-                            <div class="col-lg-4 d-flex gap-2">
-                                <button class="btn btn-primary">L&#7885;c</button>
-                                <a href="{{ url()->current() }}" class="btn btn-warning">Reset</a>
+                            <div class="col-4 col-lg-4 d-flex" style="padding: 0 4px; gap: 6px;">
+                                <button class="btn btn-primary flex-fill" style="padding-left: 8px; padding-right: 8px;">Lọc</button>
+                                <a href="{{ url()->current() }}" class="btn btn-white border d-inline-flex align-items-center justify-content-center flex-shrink-0" title="Reset" style="width: 38px; padding: 0;">
+                                    <i class="tio-refresh text-primary"></i>
+                                </a>
                             </div>
                         </div>
                     </div>
                 </form>
 
-                <div class="table-responsive datatable-custom">
+                <!-- Mobile Cards (< 768px) -->
+                <div class="d-block d-md-none">
+                    @forelse($wallets as $w)
+                        <div class="card border-0 mb-2" style="border-radius: 12px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);">
+                            <div class="card-body" style="padding: 10px 12px;">
+                                <div class="d-flex justify-content-between align-items-center" style="gap: 8px;">
+                                    <div class="min-w-0">
+                                        <span class="font-weight-bold text-dark" style="font-size: 13.5px;">{{ $w->user?->yourname ?? '---' }}</span>
+                                        @if($w->user?->employee_code)
+                                            <span class="text-muted" style="font-size: 11px;">• {{ $w->user->employee_code }}</span>
+                                        @endif
+                                    </div>
+                                    <span class="text-muted text-truncate" style="font-size: 11px;">{{ $w->user?->department?->name ?? '---' }}</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center mt-2 pt-2" style="border-top: 1px solid #f1f5f9; font-size: 12px;">
+                                    <span>
+                                        Số dư: <strong class="text-primary" id="m-balance-{{ $w->id }}">{{ rtrim(rtrim(number_format($w->balance ?? 0, 2, '.', ','), '0'), '.') ?: '0' }}đ</strong>
+                                        <a href="javascript:;" class="text-primary ml-1 btn-edit-balance" data-id="{{ $w->id }}" data-val="{{ floatval($w->balance ?? 0) }}"><i class="tio-edit"></i></a>
+                                    </span>
+                                    <span>
+                                        Hold: <strong class="text-danger" id="m-held-{{ $w->id }}">{{ rtrim(rtrim(number_format($w->held_balance ?? 0, 2, '.', ','), '0'), '.') ?: '0' }}đ</strong>
+                                        <a href="javascript:;" class="text-primary ml-1 btn-edit-held" data-id="{{ $w->id }}" data-val="{{ floatval($w->held_balance ?? 0) }}"><i class="tio-edit"></i></a>
+                                    </span>
+                                </div>
+
+                                <div class="d-flex justify-content-end mt-2 pt-2" style="border-top: 1px solid #f1f5f9; gap: 6px;">
+                                    <a class="btn btn-xs btn-white border btn-wallet-history flex-fill text-center"
+                                       href="javascript:;"
+                                       data-wallet-id="{{ $w->id }}"
+                                       data-user-name="{{ $w->user?->yourname ?? '---' }}"
+                                       data-toggle="modal"
+                                       data-target="#editCardModal"
+                                       style="border-radius: 8px; padding: 5px 8px;">
+                                        <i class="tio-history mr-1"></i> Lịch sử
+                                    </a>
+                                    <a class="btn btn-xs btn-soft-primary flex-fill text-center"
+                                       href="{{ route('wallets.detail', $w->id) }}"
+                                       style="border-radius: 8px; padding: 5px 8px;">
+                                        <i class="tio-visible-outlined mr-1"></i> Chi tiết
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="card border-0 p-4 text-center text-muted" style="border-radius: 14px;">Chưa có dữ liệu</div>
+                    @endforelse
+
+                    <div class="mt-2 d-flex justify-content-center">
+                        {{ $wallets->onEachSide(1)->links() }}
+                    </div>
+                </div>
+
+                <div class="table-responsive datatable-custom d-none d-md-block">
                     <table class="table table-lg table-borderless table-thead-bordered table-nowrap table-align-middle card-table">
                         <thead class="thead-light">
                             <tr>

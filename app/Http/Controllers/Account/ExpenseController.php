@@ -493,7 +493,7 @@ class ExpenseController extends Controller
             'department_lv1' => $user['department_lv1'],
             'department_lv2' => $user['department_lv2'],
             'department_id'  => $user['department_id'],
-            'rate'           => $post->rate,
+            'rate'           => ((int) $data['channel_id'] === 7) ? 50 : $post->rate,
             'post_id'        => $data['post_id'],
             'channel_id'     => $data['channel_id'],
             'expected_costs' => $data['expected_costs'],
@@ -685,7 +685,9 @@ class ExpenseController extends Controller
             $maxReportId = Report::max('id');
             $amount = (float) $request->actual_costs;
             $days = (float) $request->days;
-            $rate = $request->filled('rate') ? $request->rate : ($post->rate ?? 0);
+            $rate = $request->filled('rate')
+                ? $request->rate
+                : (((int) $request->channel_id === 7) ? 50 : ($post->rate ?? 0));
             $approved = $request->has('approved') ? 1 : 0;
             $authId = Auth::id();
 

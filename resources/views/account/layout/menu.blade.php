@@ -1,4 +1,4 @@
-<div id="sidebarMain">
+<div id="sidebarMain" class="d-none d-md-block">
   <aside class="js-navbar-vertical-aside navbar navbar-vertical-aside navbar-vertical navbar-vertical-fixed navbar-expand-xl navbar-bordered default navbar-vertical-aside-initialized ">
   <div class="navbar-vertical-container">
     <div class="navbar-vertical-footer-offset">
@@ -184,6 +184,12 @@
             </a>
           </li>
           @endif
+          <li class="nav-item">
+            <a class="js-nav-tooltip-link nav-link {{ request()->routeIs('account.app.preview') ? 'active' : '' }}" href="{{ route('account.app.preview') }}" title="Giao diện Mobile App" data-placement="left">
+              <i class="tio-devices nav-icon"></i>
+              <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">Giao diện Mobile App</span>
+            </a>
+          </li>
           @endif
           @endif
         </ul>

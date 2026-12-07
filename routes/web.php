@@ -12,6 +12,7 @@ use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\InviteController;
 use App\Http\Controllers\AjaxController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\MobilePreviewController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\WalletController;
@@ -67,6 +68,20 @@ Route::group(['prefix' => 'ajax'], function () {
 // Internal MKT Portal (root = dashboard)
 Route::middleware(['user'])->group(function () {
     Route::get('/', [AccountController::class, 'index'])->name('account.dashboard.main');
+    Route::get('m/marketing', fn() => view('account.mobile.tab', ['tab' => 'marketing']))->name('mobile.tab.marketing');
+    Route::get('m/wallet', fn() => view('account.mobile.tab', ['tab' => 'wallet']))->name('mobile.tab.wallet');
+    Route::get('m/tools', fn() => view('account.mobile.tab', ['tab' => 'tools']))->name('mobile.tab.tools');
+    Route::get('m/account', fn() => view('account.mobile.tab', ['tab' => 'account']))->name('mobile.tab.account');
+    Route::prefix('app-preview')->name('account.app.')->group(function () {
+        Route::get('/', [MobilePreviewController::class, 'index'])->name('preview');
+        Route::get('mkt-register', [MobilePreviewController::class, 'mktRegister'])->name('mkt_register');
+        Route::get('actualcosts', [MobilePreviewController::class, 'actualcosts'])->name('actualcosts');
+        Route::get('ns-debt', [MobilePreviewController::class, 'nsDebt'])->name('ns_debt');
+        Route::get('wallet', [MobilePreviewController::class, 'wallet'])->name('wallet');
+        Route::get('deposit', [MobilePreviewController::class, 'deposit'])->name('deposit');
+        Route::get('report', [MobilePreviewController::class, 'report'])->name('report');
+        Route::get('profile', [MobilePreviewController::class, 'profile'])->name('profile');
+    });
     Route::get('account/main', fn() => redirect()->route('account.dashboard.main'));
 
     Route::get('opened', [AccountController::class, 'opened'])->name('account.guide.index');
@@ -130,7 +145,7 @@ Route::middleware(['user'])->group(function () {
     Route::get('wallet/withdraw', [WithdrawalController::class, 'form'])->name('wallet.withdraw.form');
     Route::post('wallet/withdraw', [WithdrawalController::class, 'store'])->name('wallet.withdraw.store');
 
-    Route::get('wallet/deposits', [WalletController::class, 'myDeposits'])->name('wallet.deposits');
+    Route::get('wallet/deposits', fn () => redirect()->route('wallet.deposit.form'))->name('wallet.deposits');
     Route::get('wallet/transfer', [WalletController::class, 'bulkTransferForm'])->name('wallet.bulk.form');
     Route::post('wallet/transfer', [WalletController::class, 'bulkTransferSubmit'])->name('wallet.bulk.submit');
     Route::post('wallet/transactions/{id}/recall', [WalletController::class, 'recallTransfer'])->name('wallet.transactions.recall');

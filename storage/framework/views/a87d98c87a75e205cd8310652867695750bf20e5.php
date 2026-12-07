@@ -1,5 +1,70 @@
+<?php
+  $mobilePageTitle = 'Tổng quan';
+  if (request()->routeIs('mobile.tab.marketing')) $mobilePageTitle = 'Marketing';
+  elseif (request()->routeIs('mobile.tab.wallet')) $mobilePageTitle = 'Ví tiền';
+  elseif (request()->routeIs('mobile.tab.tools')) $mobilePageTitle = 'Tiện ích';
+  elseif (request()->routeIs('mobile.tab.account')) $mobilePageTitle = 'Tài khoản';
+  elseif (request()->is('mkt-register*')) $mobilePageTitle = 'Đăng ký Marketing';
+  elseif (request()->is('actualcosts*')) $mobilePageTitle = 'Quản lý Marketing';
+  elseif (request()->is('ns-debt*')) $mobilePageTitle = 'Danh sách nợ tiền';
+  elseif (request()->is('tasks/expense*')) $mobilePageTitle = 'Báo cáo chi phí';
+  elseif (request()->is('report*')) $mobilePageTitle = 'Duyệt Marketing';
+  elseif (request()->is('deposits*')) $mobilePageTitle = 'Duyệt đóng tiền';
+  elseif (request()->is('withdrawals*')) $mobilePageTitle = 'Duyệt rút tiền';
+  elseif (request()->is('wallet/deposit*')) $mobilePageTitle = 'Nạp tiền vào ví';
+  elseif (request()->is('wallet/withdraw*')) $mobilePageTitle = 'Rút tiền';
+  elseif (request()->is('wallet/transfer*')) $mobilePageTitle = 'Chuyển tiền';
+  elseif (request()->is('wallet*')) $mobilePageTitle = 'Lịch sử ví tiền';
+  elseif (request()->is('edit*')) $mobilePageTitle = 'Thông tin cá nhân';
+  elseif (request()->is('opened*')) $mobilePageTitle = 'Hướng dẫn';
+  elseif (request()->is('invite*')) $mobilePageTitle = 'Thư mời';
+  elseif (request()->is('admin*')) $mobilePageTitle = 'Quản trị';
+
+  $isMainMobileTab = request()->routeIs('account.dashboard.main', 'mobile.tab.marketing', 'mobile.tab.wallet', 'mobile.tab.tools', 'mobile.tab.account');
+
+  $fallbackBackUrl = route('account.dashboard.main');
+  if (request()->is('mkt-register*', 'actualcosts*', 'ns-debt*', 'tasks/expense*', 'report*', 'deposits*', 'withdrawals*')) {
+    $fallbackBackUrl = route('mobile.tab.marketing');
+  } elseif (request()->is('wallet*')) {
+    $fallbackBackUrl = route('mobile.tab.wallet');
+  } elseif (request()->is('opened*', 'invite*', 'admin*')) {
+    $fallbackBackUrl = route('mobile.tab.tools');
+  } elseif (request()->is('edit*')) {
+    $fallbackBackUrl = route('mobile.tab.account');
+  }
+?>
+
 <header id="header" class="navbar navbar-expand-lg navbar-fixed navbar-height navbar-flush navbar-container navbar-bordered">
-  <div class="navbar-nav-wrap">
+  <!-- Mobile App Top Bar (< 768px) -->
+  <div class="mapp-topbar d-flex d-md-none w-100">
+    <div class="mapp-topbar-left">
+      <?php if(!$isMainMobileTab): ?>
+        <a href="<?php echo e($fallbackBackUrl); ?>" id="mappBackBtn" data-fallback="<?php echo e($fallbackBackUrl); ?>" class="mapp-back-btn" aria-label="Quay lại">
+          <i class="tio-chevron-left"></i>
+        </a>
+      <?php else: ?>
+        <a href="<?php echo e(route('account.dashboard.main')); ?>" class="mapp-logo-badge">
+          <img src="account/img/logo/logomini.svg" alt="Indochine">
+        </a>
+      <?php endif; ?>
+      <div class="min-w-0">
+        <div class="mapp-topbar-title"><?php echo e($mobilePageTitle); ?></div>
+        <div class="mapp-topbar-subtitle"><?php echo e(request()->is('actualcosts*') ? 'Danh sách chiến dịch & chi phí' : 'Indochine Marketing'); ?></div>
+      </div>
+    </div>
+    <div class="mapp-topbar-right">
+      <a href="<?php echo e(route('mobile.tab.wallet')); ?>" class="mapp-balance-pill">
+        <i class="tio-wallet-outlined"></i>
+        <span><?php echo e(number_format(Auth::user()->wallet?->balance ?? 0, 0, ',', '.')); ?>đ</span>
+      </a>
+      <a href="<?php echo e(route('mobile.tab.account')); ?>" class="mapp-avatar-btn" title="Tài khoản">
+        <img src="<?php echo e(Auth::user()->avatar); ?>" alt="<?php echo e(Auth::user()->yourname); ?>">
+      </a>
+    </div>
+  </div>
+
+  <!-- Desktop Header (>= 768px) -->
+  <div class="navbar-nav-wrap d-none d-md-flex">
     <div class="navbar-brand-wrapper">
       <!-- Logo -->
       <a class="navbar-brand" href="<?php echo e(asset('')); ?>" aria-label="Front">
@@ -93,4 +158,35 @@
     </div>
     <!-- End Secondary Content -->
   </div>
-</header><?php /**PATH C:\xampp\htdocs\www\mkt\resources\views/account/layout/header.blade.php ENDPATH**/ ?>
+</header>
+
+<script>
+  (function () {
+    try {
+      var currHref = window.location.href;
+      var currPath = window.location.pathname;
+      var lastPath = sessionStorage.getItem('mapp_curr_path');
+      var lastHref = sessionStorage.getItem('mapp_curr_href');
+
+      if (lastPath && lastPath !== currPath && lastHref) {
+        sessionStorage.setItem('mapp_prev_diff_href', lastHref);
+        sessionStorage.setItem('mapp_prev_diff_path', lastPath);
+      }
+
+      sessionStorage.setItem('mapp_curr_path', currPath);
+      sessionStorage.setItem('mapp_curr_href', currHref);
+
+      var backBtn = document.getElementById('mappBackBtn');
+      if (backBtn) {
+        backBtn.addEventListener('click', function (e) {
+          var prevDiffHref = sessionStorage.getItem('mapp_prev_diff_href');
+          var prevDiffPath = sessionStorage.getItem('mapp_prev_diff_path');
+          if (prevDiffHref && prevDiffPath && prevDiffPath !== currPath) {
+            e.preventDefault();
+            window.location.href = prevDiffHref;
+          }
+        });
+      }
+    } catch (err) {}
+  })();
+</script><?php /**PATH C:\xampp\htdocs\www\mkt\resources\views/account/layout/header.blade.php ENDPATH**/ ?>

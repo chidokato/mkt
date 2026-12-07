@@ -22,7 +22,7 @@
 <!-- CSS Front Template -->
 <link rel="stylesheet" href="account/css/theme.min.css?v=1.0">
 
-<link rel="stylesheet" href="account/css/custom2.css?v=1.1">
+<link rel="stylesheet" href="account/css/custom2.css?v=1.9">
 <link rel="stylesheet" href="admin_asset/fontawesome-free/css/all.min.css">
 
 <?php echo $__env->yieldContent('css'); ?>
@@ -36,27 +36,6 @@
 <?php echo $__env->make('account.layout.menu', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
 
 <main id="content" role="main" class="main pointer-event bg-light">
-<?php if(session()->has('impersonator_id') && Auth::check()): ?>
-<div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between mb-0 rounded-0" role="alert" style="border-left: 4px solid #f59e0b; gap: 0.5rem;">
-  <div>
-    <i class="tio-user-outlined mr-1"></i>
-    <strong>Chế độ đăng nhập danh nghĩa:</strong>
-    Bạn đang thao tác với tư cách
-    <strong><?php echo e(Auth::user()->yourname ?: Auth::user()->email); ?></strong>
-    <?php if(Auth::user()->employee_code): ?>
-      (<?php echo e(Auth::user()->employee_code); ?>)
-    <?php endif; ?>
-    - <?php echo e(Auth::user()->email); ?>
-
-  </div>
-  <form method="POST" action="<?php echo e(route('impersonate.leave')); ?>" class="mb-0 ml-sm-3">
-    <?php echo csrf_field(); ?>
-    <button type="submit" class="btn btn-sm btn-dark">
-      <i class="tio-sign-out mr-1"></i> Quay lại SuperAdmin
-    </button>
-  </form>
-</div>
-<?php endif; ?>
 <?php if($sumPrice > 0): ?>
 <div class="row-alert">
 	<div>
@@ -75,6 +54,54 @@
 
 <?php echo $__env->make('account.layout.footer', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
 </main>
+
+<?php echo $__env->make('account.layout._mobile_app_nav', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
+
+<?php if(session()->has('impersonator_id') && Auth::check()): ?>
+<style>
+  .impersonate-floating-box {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    width: 236px;
+    z-index: 1030;
+    background: #fffbeb;
+    color: #78350f;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #f59e0b;
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  @media (max-width: 767.98px) {
+    .impersonate-floating-box {
+      bottom: 72px;
+      width: auto;
+      right: 12px;
+    }
+  }
+</style>
+<div class="impersonate-floating-box" role="alert">
+  <div class="font-weight-bold mb-1" style="color: #92400e;">
+    <i class="tio-user-outlined mr-1"></i>Chế độ đăng nhập danh nghĩa
+  </div>
+  <div style="word-break: break-word;">
+    <strong><?php echo e(Auth::user()->yourname ?: Auth::user()->email); ?></strong>
+    <?php if(Auth::user()->employee_code): ?>
+      <span>(<?php echo e(Auth::user()->employee_code); ?>)</span>
+    <?php endif; ?>
+    <div class="text-muted" style="font-size: 11px;"><?php echo e(Auth::user()->email); ?></div>
+  </div>
+  <form method="POST" action="<?php echo e(route('impersonate.leave')); ?>" class="mb-0 mt-2">
+    <?php echo csrf_field(); ?>
+    <button type="submit" class="btn btn-xs btn-dark btn-block">
+      <i class="tio-sign-out mr-1"></i> Quay lại SuperAdmin
+    </button>
+  </form>
+</div>
+<?php endif; ?>
 
 <?php echo $__env->make('account.layout.popup', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
 

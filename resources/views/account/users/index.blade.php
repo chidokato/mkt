@@ -69,6 +69,57 @@
       margin-bottom: 0 !important;
     }
   }
+
+  @media (max-width: 767.98px) {
+    .user-filter-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 1055;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .2s ease, visibility .2s ease;
+    }
+    .user-filter-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .user-filter-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1060 !important;
+      background: #fff !important;
+      border-radius: 22px 22px 0 0 !important;
+      max-height: 84vh;
+      overflow-y: auto;
+      padding: 16px 16px 26px !important;
+      border: 0 !important;
+      box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.22);
+      transform: translateY(100%);
+      visibility: hidden;
+      transition: transform .25s cubic-bezier(0.2, 0.8, 0.2, 1), visibility .25s ease;
+    }
+    .user-filter-sheet.open {
+      transform: translateY(0);
+      visibility: visible;
+    }
+    .user-filter-row {
+      margin-left: -4px;
+      margin-right: -4px;
+    }
+    .user-filter-row > [class*="col-"] {
+      padding-left: 4px;
+      padding-right: 4px;
+      margin-bottom: 8px !important;
+    }
+    .user-filter-sheet .form-control {
+      height: 38px;
+      font-size: 12.5px;
+      border-radius: 10px;
+    }
+  }
 </style>
 @endsection
 
@@ -96,27 +147,60 @@
     </div>
   </div>
 
-  <div class="card mb-3">
-    <div class="card-header">
+  <!-- Mobile Filter Bar (< 768px) -->
+  <div class="d-block d-md-none mb-2">
+    <div class="d-flex align-items-center mb-2" style="gap: 6px;">
+      <div class="position-relative flex-grow-1 min-w-0">
+        <input type="text" id="mobileUserKeyInput" value="{{ request('key') }}" class="form-control" placeholder="Tìm mã NV / tên / email..." style="height: 40px; padding-left: 34px; border-radius: 12px; font-size: 13px; border-color: #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,0.04);">
+        <i class="tio-search text-muted position-absolute" style="left: 11px; top: 50%; transform: translateY(-50%); font-size: 15px;"></i>
+      </div>
+      <button type="button" onclick="openUserFilterSheet()" class="btn btn-white border flex-shrink-0 d-inline-flex align-items-center justify-content-center" style="height: 40px; border-radius: 12px; font-size: 12.5px; font-weight: 600; padding: 0 10px; border-color: #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,0.04); white-space: nowrap;">
+        <i class="tio-filter-list mr-1 text-primary"></i> Lọc thêm
+      </button>
+      <button type="button" id="mobileUserResetBtn" title="Tải lại / Reset" class="btn btn-white border flex-shrink-0 d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 40px; border-radius: 12px; padding: 0; border-color: #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,0.04);">
+        <i class="tio-refresh text-primary" style="font-size: 16px;"></i>
+      </button>
+    </div>
+
+    <div class="d-flex align-items-center" style="gap: 6px;">
+      <a class="btn btn-sm btn-primary flex-fill font-weight-bold" href="{{ route('account.users.create') }}" style="border-radius: 10px; font-size: 12px;">
+        <i class="tio-add mr-1"></i> Thêm người dùng
+      </a>
+      <button type="button" class="btn btn-sm btn-soft-success font-weight-bold" data-toggle="modal" data-target="#importKpiModal" style="border-radius: 10px; font-size: 12px;">
+        <i class="tio-upload-on-cloud mr-1"></i> Upload KPI
+      </button>
+    </div>
+  </div>
+
+  <div id="userFilterBackdrop" class="user-filter-backdrop d-md-none" onclick="closeUserFilterSheet()"></div>
+
+  <div class="card mb-3 bg-transparent-mobile">
+    <div id="userFilterSheet" class="card-header user-filter-sheet">
+      <div class="d-flex d-md-none align-items-center justify-content-between mb-3 pb-2 border-bottom">
+        <h5 class="mb-0 font-weight-bold" style="font-size: 15px;">Lọc người dùng</h5>
+        <button type="button" onclick="closeUserFilterSheet()" class="border-0 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; border-radius: 50%; background: #f1f5f9; color: #475569;">
+          <i class="tio-clear"></i>
+        </button>
+      </div>
       <form id="userFilterForm" method="GET" action="{{ route('account.users.index') }}">
         <div class="row align-items-end user-filter-row">
-          <div class="col-12 col-md-6 mb-2 user-filter-key">
+          <div class="col-12 col-md-6 mb-2 user-filter-key d-none d-md-block">
             <input type="text" name="key" value="{{ request('key') }}" class="form-control" placeholder="Mã NV / tên / email / email phụ / số điện thoại">
           </div>
-          <div class="col-12 col-md-6 mb-2 user-filter-department">
+          <div class="col-6 col-md-6 mb-2 user-filter-department">
             <select class="form-control" name="department_id">
               <option value="">Tất cả phòng ban</option>
               {!! $departmentOptions !!}
             </select>
           </div>
-          <div class="col-12 col-md-3 mb-2 user-filter-status">
+          <div class="col-6 col-md-3 mb-2 user-filter-status">
             <select class="form-control" name="status">
               <option value="">Tất cả trạng thái</option>
               <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Đang hoạt động</option>
               <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Ngừng hoạt động</option>
             </select>
           </div>
-          <div class="col-12 col-md-3 mb-2 user-filter-rank">
+          <div class="col-6 col-md-3 mb-2 user-filter-rank">
             <select class="form-control" name="rank">
               <option value="">Tất cả chức vụ</option>
               <option value="1" {{ request('rank') === '1' ? 'selected' : '' }}>Giám đốc</option>
@@ -124,7 +208,7 @@
               <option value="3" {{ request('rank') === '3' ? 'selected' : '' }}>Nhân viên</option>
             </select>
           </div>
-          <div class="col-12 col-md-3 mb-2 user-filter-permission">
+          <div class="col-6 col-md-3 mb-2 user-filter-permission">
             <select class="form-control" name="permission">
               <option value="">Tất cả loại TK</option>
               <option value="1" {{ request('permission') === '1' ? 'selected' : '' }}>SuperAdmin</option>
@@ -141,8 +225,9 @@
             </select>
           </div>
           <div class="col-12 col-md-6 mb-2 user-filter-actions">
-            <div class="d-flex flex-wrap">
-              <a href="{{ route('account.users.index') }}" id="resetUserFilterBtn" class="btn btn-white mb-2">Reset</a>
+            <div class="d-flex" style="gap: 8px;">
+              <button type="button" onclick="closeUserFilterSheet()" class="btn btn-primary flex-fill d-md-none" style="border-radius: 10px;">Xem kết quả</button>
+              <a href="{{ route('account.users.index') }}" id="resetUserFilterBtn" class="btn btn-warning flex-fill mb-md-2" style="border-radius: 10px;">Reset</a>
             </div>
           </div>
         </div>
@@ -251,12 +336,33 @@
   }
 
   const keyInput = filterForm.querySelector('input[name="key"]');
+  const mobileKeyInput = document.getElementById('mobileUserKeyInput');
+  const mobileResetBtn = document.getElementById('mobileUserResetBtn');
+
   if (keyInput) {
     keyInput.addEventListener('input', function () {
+      if (mobileKeyInput) mobileKeyInput.value = this.value;
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(function () {
         fetchUsers(buildFilterUrl());
       }, 300);
+    });
+  }
+
+  if (mobileKeyInput && keyInput) {
+    mobileKeyInput.addEventListener('input', function () {
+      keyInput.value = this.value;
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function () {
+        fetchUsers(buildFilterUrl());
+      }, 300);
+    });
+  }
+
+  if (mobileResetBtn && resetBtn) {
+    mobileResetBtn.addEventListener('click', function () {
+      if (mobileKeyInput) mobileKeyInput.value = '';
+      resetBtn.click();
     });
   }
 
@@ -278,6 +384,7 @@
       event.preventDefault();
       clearTimeout(debounceTimer);
       filterForm.reset();
+      if (mobileKeyInput) mobileKeyInput.value = '';
       filterForm.querySelectorAll('input[type="text"]').forEach(function (input) {
         input.value = '';
       });
@@ -285,6 +392,7 @@
         select.selectedIndex = 0;
       });
       fetchUsers(filterForm.action);
+      closeUserFilterSheet();
     });
   }
 
@@ -375,5 +483,18 @@ document.addEventListener('change', function (event) {
       }
     });
 });
+function openUserFilterSheet() {
+  var bd = document.getElementById('userFilterBackdrop');
+  var sh = document.getElementById('userFilterSheet');
+  if (bd) bd.classList.add('open');
+  if (sh) sh.classList.add('open');
+}
+
+function closeUserFilterSheet() {
+  var bd = document.getElementById('userFilterBackdrop');
+  var sh = document.getElementById('userFilterSheet');
+  if (bd) bd.classList.remove('open');
+  if (sh) sh.classList.remove('open');
+}
 </script>
 @endsection

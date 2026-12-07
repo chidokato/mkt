@@ -18,11 +18,11 @@
   </div>
 
   <div class="card mb-3">
-    <div class="card-body">
+    <div class="card-body p-3">
       <form method="GET" action="{{ route('task_cost_period.index') }}">
-        <div class="row align-items-end">
-          <div class="col-lg-12 mb-3">
-            <label class="input-label">Chọn kỳ report</label>
+        <div class="row align-items-end" style="margin-left: -4px; margin-right: -4px;">
+          <div class="col-12 col-lg-12 mb-2 mb-lg-3" style="padding: 0 4px;">
+            <label class="input-label mb-1" style="font-size: 12px; font-weight: 600;">Chọn kỳ report</label>
             <select name="report_ids[]" class="form-control js-report-select" multiple>
               @foreach($reports as $rep)
                 <option value="{{ $rep->id }}" {{ collect($selectedReportIds)->contains((int) $rep->id) ? 'selected' : '' }}>
@@ -34,8 +34,8 @@
               @endforeach
             </select>
           </div>
-          <div class="col-lg-2 mb-3">
-            <label class="input-label">Công ty</label>
+          <div class="col-6 col-lg-2 mb-2 mb-lg-3" style="padding: 0 4px;">
+            <label class="input-label mb-1" style="font-size: 12px; font-weight: 600;">Công ty</label>
             <select name="company_id" class="form-control js-company-select">
               <option value="">Tất cả công ty</option>
               @foreach($departments as $department)
@@ -45,8 +45,8 @@
               @endforeach
             </select>
           </div>
-          <div class="col-lg-2 mb-3">
-            <label class="input-label">Sàn</label>
+          <div class="col-6 col-lg-2 mb-2 mb-lg-3" style="padding: 0 4px;">
+            <label class="input-label mb-1" style="font-size: 12px; font-weight: 600;">Sàn</label>
             <select name="floor_id" class="form-control js-floor-select">
               <option value="">Tất cả sàn</option>
               @foreach($floors as $floor)
@@ -56,8 +56,8 @@
               @endforeach
             </select>
           </div>
-          <div class="col-lg-2 mb-3">
-            <label class="input-label">Kênh</label>
+          <div class="col-6 col-lg-2 mb-2 mb-lg-3" style="padding: 0 4px;">
+            <label class="input-label mb-1" style="font-size: 12px; font-weight: 600;">Kênh</label>
             <select name="channel_id" class="form-control js-channel-select">
               <option value="">Tất cả kênh</option>
               @foreach($channels as $channel)
@@ -67,32 +67,34 @@
               @endforeach
             </select>
           </div>
-          <div class="col-lg-3 mb-3 d-flex">
-            <button type="submit" class="btn btn-primary mr-2">Xem thống kê</button>
-            <a href="{{ route('task_cost_period.index') }}" class="btn btn-white">Làm mới</a>
+          <div class="col-6 col-lg-3 mb-2 mb-lg-3 d-flex align-items-end" style="padding: 0 4px; gap: 6px;">
+            <button type="submit" class="btn btn-primary flex-fill" style="padding-left: 8px; padding-right: 8px;">Xem</button>
+            <a href="{{ route('task_cost_period.index') }}" class="btn btn-white border d-inline-flex align-items-center justify-content-center flex-shrink-0" title="Làm mới" style="width: 38px; padding: 0;">
+              <i class="tio-refresh text-primary"></i>
+            </a>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <div class="row mb-3">
-    <div class="col-md-4 mb-3">
-      <div class="card card-body">
+  <div class="row mb-3" style="margin-left: -4px; margin-right: -4px;">
+    <div class="col-12 col-md-4 mb-2 mb-md-3" style="padding: 0 4px;">
+      <div class="card card-body p-3">
         <span class="text-muted text-uppercase font-size-xs">Tổng chi phí thực tế</span>
-        <h3 class="mb-0">{{ number_format((float) ($summary->total_actual_costs ?? 0), 0, ',', '.') }}</h3>
+        <h3 class="mb-0 text-primary">{{ number_format((float) ($summary->total_actual_costs ?? 0), 0, ',', '.') }} đ</h3>
       </div>
     </div>
-    <div class="col-md-4 mb-3">
-      <div class="card card-body">
+    <div class="col-6 col-md-4 mb-2 mb-md-3" style="padding: 0 4px;">
+      <div class="card card-body p-3">
         <span class="text-muted text-uppercase font-size-xs">Tổng bù thêm</span>
-        <h3 class="mb-0 text-danger">{{ number_format((float) ($summary->total_extra_money ?? 0), 0, ',', '.') }}</h3>
+        <h4 class="mb-0 text-danger">{{ number_format((float) ($summary->total_extra_money ?? 0), 0, ',', '.') }} đ</h4>
       </div>
     </div>
-    <div class="col-md-4 mb-3">
-      <div class="card card-body">
+    <div class="col-6 col-md-4 mb-2 mb-md-3" style="padding: 0 4px;">
+      <div class="card card-body p-3">
         <span class="text-muted text-uppercase font-size-xs">Tổng hoàn lại</span>
-        <h3 class="mb-0 text-success">{{ number_format((float) ($summary->total_refund_money ?? 0), 0, ',', '.') }}</h3>
+        <h4 class="mb-0 text-success">{{ number_format((float) ($summary->total_refund_money ?? 0), 0, ',', '.') }} đ</h4>
       </div>
     </div>
   </div>

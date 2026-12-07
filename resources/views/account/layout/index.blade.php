@@ -22,7 +22,7 @@
 <!-- CSS Front Template -->
 <link rel="stylesheet" href="account/css/theme.min.css?v=1.0">
 
-<link rel="stylesheet" href="account/css/custom2.css?v=1.1">
+<link rel="stylesheet" href="account/css/custom2.css?v=1.9">
 <link rel="stylesheet" href="admin_asset/fontawesome-free/css/all.min.css">
 
 @yield('css')
@@ -36,26 +36,6 @@
 @include('account.layout.menu')
 
 <main id="content" role="main" class="main pointer-event bg-light">
-@if(session()->has('impersonator_id') && Auth::check())
-<div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between mb-0 rounded-0" role="alert" style="border-left: 4px solid #f59e0b; gap: 0.5rem;">
-  <div>
-    <i class="tio-user-outlined mr-1"></i>
-    <strong>Chế độ đăng nhập danh nghĩa:</strong>
-    Bạn đang thao tác với tư cách
-    <strong>{{ Auth::user()->yourname ?: Auth::user()->email }}</strong>
-    @if(Auth::user()->employee_code)
-      ({{ Auth::user()->employee_code }})
-    @endif
-    - {{ Auth::user()->email }}
-  </div>
-  <form method="POST" action="{{ route('impersonate.leave') }}" class="mb-0 ml-sm-3">
-    @csrf
-    <button type="submit" class="btn btn-sm btn-dark">
-      <i class="tio-sign-out mr-1"></i> Quay lại SuperAdmin
-    </button>
-  </form>
-</div>
-@endif
 @if($sumPrice > 0)
 <div class="row-alert">
 	<div>
@@ -74,6 +54,54 @@
 
 @include('account.layout.footer')
 </main>
+
+@include('account.layout._mobile_app_nav')
+
+@if(session()->has('impersonator_id') && Auth::check())
+<style>
+  .impersonate-floating-box {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    width: 236px;
+    z-index: 1030;
+    background: #fffbeb;
+    color: #78350f;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #f59e0b;
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  @media (max-width: 767.98px) {
+    .impersonate-floating-box {
+      bottom: 72px;
+      width: auto;
+      right: 12px;
+    }
+  }
+</style>
+<div class="impersonate-floating-box" role="alert">
+  <div class="font-weight-bold mb-1" style="color: #92400e;">
+    <i class="tio-user-outlined mr-1"></i>Chế độ đăng nhập danh nghĩa
+  </div>
+  <div style="word-break: break-word;">
+    <strong>{{ Auth::user()->yourname ?: Auth::user()->email }}</strong>
+    @if(Auth::user()->employee_code)
+      <span>({{ Auth::user()->employee_code }})</span>
+    @endif
+    <div class="text-muted" style="font-size: 11px;">{{ Auth::user()->email }}</div>
+  </div>
+  <form method="POST" action="{{ route('impersonate.leave') }}" class="mb-0 mt-2">
+    @csrf
+    <button type="submit" class="btn btn-xs btn-dark btn-block">
+      <i class="tio-sign-out mr-1"></i> Quay lại SuperAdmin
+    </button>
+  </form>
+</div>
+@endif
 
 @include('account.layout.popup')
 

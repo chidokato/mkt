@@ -20,6 +20,63 @@
     ];
 @endphp
 <div class="content container-fluid">
+    {{-- GIAO DIỆN MOBILE APP (< 768px) --}}
+    <div class="d-block d-md-none pt-2 pb-3">
+        <div class="p-3 mb-3 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #334155 100%); border-radius: 20px; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);">
+            <div style="font-size: 11.5px; opacity: 0.78;">Số dư ví hiện tại</div>
+            <div style="font-size: 26px; font-weight: 700; margin: 2px 0;">{{ number_format($wallet->balance, 0, ',', '.') }} đ</div>
+            <div class="d-flex mt-3" style="gap: 10px;">
+                <a href="{{ route('wallet.deposit.form') }}" class="btn btn-primary flex-fill font-weight-bold" style="border-radius: 12px; font-size: 13px;">
+                    <i class="tio-credit-card-add mr-1"></i> Nạp tiền
+                </a>
+                <a href="{{ route('wallet.withdraw.form') }}" class="btn flex-fill font-weight-bold js-withdraw-guard" style="border-radius: 12px; font-size: 13px; background: rgba(255,255,255,0.14); color: #fff;">
+                    <i class="tio-money-vs mr-1"></i> Rút tiền
+                </a>
+            </div>
+        </div>
+
+        <div class="d-flex mb-2 pb-1" style="gap: 6px; overflow-x: auto;">
+            <a href="{{ route('wallet.index') }}" class="btn btn-xs rounded-pill px-3 {{ !request('type') ? 'btn-primary' : 'btn-white border' }}">Tất cả</a>
+            <a href="{{ route('wallet.index', ['type' => 'deposit']) }}" class="btn btn-xs rounded-pill px-3 {{ request('type') === 'deposit' ? 'btn-primary' : 'btn-white border' }}">Nạp tiền</a>
+            <a href="{{ route('wallet.index', ['type' => 'withdraw']) }}" class="btn btn-xs rounded-pill px-3 {{ request('type') === 'withdraw' ? 'btn-primary' : 'btn-white border' }}">Trừ tiền</a>
+            <a href="{{ route('wallet.index', ['type' => 'refund']) }}" class="btn btn-xs rounded-pill px-3 {{ request('type') === 'refund' ? 'btn-primary' : 'btn-white border' }}">Hoàn tiền</a>
+        </div>
+
+        <div class="card border-0" style="border-radius: 16px; overflow: hidden; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);">
+            @forelse($transactions as $item)
+                @php
+                    $amount = (float) ($item->amount ?? 0);
+                    $isCredit = in_array($item->type ?? '', ['deposit', 'refund', 'rollback', 'release'], true) || ($amount > 0 && !in_array($item->type ?? '', ['withdraw', 'hold', 'capture'], true));
+                @endphp
+                <div class="d-flex align-items-center justify-content-between p-3 border-bottom" style="gap: 10px;">
+                    <div class="d-flex align-items-center min-w-0" style="gap: 10px;">
+                        <div class="d-flex align-items-center justify-content-center flex-shrink-0 {{ $isCredit ? 'bg-soft-green' : 'bg-soft-rose' }}" style="width: 36px; height: 36px; border-radius: 10px;">
+                            <i class="{{ $isCredit ? 'tio-arrow-downward' : 'tio-arrow-upward' }}"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="font-weight-semi-bold text-dark text-truncate" style="font-size: 13px;">
+                                {{ $item->note ?: ($filterTypeOptions[$item->type] ?? ucfirst($item->type ?? 'Giao dịch')) }}
+                            </div>
+                            <div class="text-muted" style="font-size: 11px;">{{ optional($item->created_at)->format('d/m/Y H:i') }}</div>
+                        </div>
+                    </div>
+                    <div class="text-right flex-shrink-0">
+                        <div class="font-weight-bold" style="font-size: 13px; color: {{ $isCredit ? '#059669' : '#e11d48' }};">
+                            {{ $isCredit ? '+' : '-' }}{{ number_format(abs($amount), 0, ',', '.') }} đ
+                        </div>
+                        @if(isset($item->balance_after))
+                            <div class="text-muted" style="font-size: 10.5px;">SD: {{ number_format((float)$item->balance_after, 0, ',', '.') }}</div>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                <div class="p-4 text-center text-muted" style="font-size: 13px;">Chưa có giao dịch nào.</div>
+            @endforelse
+        </div>
+    </div>
+
+    {{-- GIAO DIỆN DESKTOP (>= 768px) --}}
+    <div class="d-none d-md-block">
     <div class="page-header">
         <div class="row align-items-end">
             <div class="col-sm mb-2 mb-sm-0">
@@ -258,6 +315,7 @@
         <div class="card-footer">
             {{ $transactions->links() }}
         </div>
+    </div>
     </div>
 </div>
 @endsection

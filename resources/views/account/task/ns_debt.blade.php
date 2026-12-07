@@ -133,8 +133,13 @@
     <!-- End Row -->
   </div>
 
-  <div class="card overflow-hidden mb-3 mb-lg-5">
-    <div class="card-header pt-2 pb-2">
+  <div class="d-block d-md-none p-3 mb-3 text-white" style="background: linear-gradient(135deg, #e11d48, #be123c); border-radius: 16px; box-shadow: 0 8px 20px rgba(225, 29, 72, 0.2);">
+    <div style="font-size: 11.5px; opacity: 0.9;">Tổng nợ hiển thị trên trang</div>
+    <div style="font-size: 24px; font-weight: 700; margin-top: 2px;">{{ number_format((float)($sum_extra_money ?? 0), 0, ',', '.') }} đ</div>
+  </div>
+
+  <div class="card overflow-hidden mb-3 mb-lg-5 bg-transparent-mobile">
+    <div class="card-header pt-2 pb-2 d-none d-md-block">
       <form id="filterForm" method="GET" action="{{ url()->current() }}" class="w-100 mb-0">
         <div class="row align-items-center" id="filterBar">
           <div class="col-sm-6 col-md-6 mb-1 mb-sm-0">
@@ -170,8 +175,10 @@
       </form>
     </div>
 
+    @include('account.task.partials._mobile_cards', ['tasks' => $tasks, 'sum_actual_costs' => $sum_actual_costs ?? 0, 'showReportName' => true])
+
     <!-- Table -->
-    <div class="table-responsive datatable-custom">
+    <div class="table-responsive datatable-custom d-none d-md-block">
       <table id="taskTable" class="table table-lg table-thead-bordered table-nowrap table-align-middle card-table">
         <thead class="thead-light">
           <tr>

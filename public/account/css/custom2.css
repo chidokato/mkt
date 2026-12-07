@@ -184,11 +184,456 @@ body.account-builder-open .account-builder-sidebar{
 @media (max-width: 767.98px){
   html, body{
     overflow-x: hidden;
+    background-color: #f3f6fb;
   }
 
   .main{
     min-width: 0;
+    padding-bottom: 84px !important;
   }
+
+  .main .page-header{
+    display: none !important;
+  }
+
+  #sidebarMain,
+  .js-navbar-vertical-aside,
+  .navbar-vertical-aside,
+  .navbar-vertical-aside-mobile-overlay{
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  body.has-navbar-vertical-aside .main,
+  body.has-navbar-vertical-aside #header.navbar-fixed{
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+  }
+
+  .content.container-fluid{
+    padding: 12px 14px 16px !important;
+  }
+
+  .main .card{
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  }
+
+  .main .card-header{
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .main .form-control,
+  .main .custom-select{
+    border-radius: 12px;
+  }
+
+  .main .btn{
+    border-radius: 12px;
+  }
+
+  /* Select2 Mobile Pro Styling */
+  .select2-container .select2-selection--single{
+    height: 40px !important;
+    border-radius: 12px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+    display: flex;
+    align-items: center;
+  }
+
+  .select2-container--default .select2-selection--single .select2-selection__rendered{
+    line-height: 38px !important;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a !important;
+    padding-left: 12px !important;
+    padding-right: 28px !important;
+  }
+
+  .select2-container--default .select2-selection--single .select2-selection__arrow{
+    height: 38px !important;
+    right: 8px !important;
+  }
+
+  .select2-container--open{
+    z-index: 2050 !important;
+  }
+
+  .select2-dropdown{
+    z-index: 2050 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
+    overflow: hidden;
+    margin-top: 4px !important;
+    padding: 6px;
+  }
+
+  .select2-container--default .select2-search--dropdown{
+    padding: 4px 4px 8px !important;
+  }
+
+  .select2-container--default .select2-search--dropdown .select2-search__field{
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    background: #f8fafc;
+    padding: 7px 10px !important;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .select2-container--default .select2-results__option{
+    border-radius: 8px;
+    padding: 8px 12px !important;
+    font-size: 13px;
+    color: #334155;
+    margin-bottom: 2px;
+  }
+
+  .select2-container--default .select2-results__option--highlighted[aria-selected]{
+    background-color: #eff6ff !important;
+    color: #2563eb !important;
+    font-weight: 600;
+  }
+
+  .select2-container--default .select2-results__option[aria-selected=true]{
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+    font-weight: 600;
+  }
+
+  .select2-results__options::-webkit-scrollbar{
+    width: 4px;
+  }
+  .select2-results__options::-webkit-scrollbar-thumb{
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+
+  .pagination{
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 4px;
+    margin-bottom: 0 !important;
+  }
+
+  .pagination .page-link{
+    padding: 5px 10px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
+    min-width: 30px;
+    text-align: center;
+  }
+
+  .footer{
+    display: none;
+  }
+
+  .main .card.bg-transparent-mobile{
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+
+  /* Mobile App Top Bar */
+  #header.navbar-container{
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 56px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .mapp-topbar{
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mapp-topbar-left{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .mapp-logo-badge{
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #eff6ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 4px;
+  }
+
+  .mapp-logo-badge img{
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .mapp-back-btn{
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none !important;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .mapp-topbar-title{
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mapp-topbar-subtitle{
+    font-size: 11px;
+    color: #64748b;
+    line-height: 1.2;
+  }
+
+  .mapp-topbar-right{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .mapp-balance-pill{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #eff6ff;
+    color: #2563eb !important;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none !important;
+  }
+
+  .mapp-avatar-btn{
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid #e2e8f0;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .mapp-avatar-btn img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Mobile App Bottom Navigation & Sheets */
+  .mapp-bottom-nav{
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1040;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+  }
+
+  .mapp-nav-btn{
+    border: 0;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+    color: #64748b;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-decoration: none !important;
+  }
+
+  .mapp-nav-btn i{
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .mapp-nav-btn.active{
+    color: #2563eb;
+  }
+
+  .mapp-sheet-backdrop{
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 1045;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .2s ease, visibility .2s ease;
+  }
+
+  .mapp-sheet-backdrop.open{
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .mapp-sheet{
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1050;
+    background: #f8fafc;
+    border-radius: 22px 22px 0 0;
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    transition: transform .24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.2);
+  }
+
+  .mapp-sheet.open{
+    transform: translateY(0);
+  }
+
+  .mapp-sheet-handle{
+    width: 38px;
+    height: 4px;
+    background: #cbd5e1;
+    border-radius: 999px;
+    margin: 10px auto 4px;
+    flex-shrink: 0;
+  }
+
+  .mapp-sheet-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .mapp-sheet-close{
+    border: 0;
+    background: #e2e8f0;
+    color: #475569;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mapp-sheet-body{
+    padding: 12px 14px 24px;
+    overflow-y: auto;
+  }
+
+  .mapp-sheet-cta{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff !important;
+    padding: 13px 15px;
+    border-radius: 16px;
+    margin-bottom: 12px;
+    text-decoration: none !important;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+  }
+
+  .mapp-wallet-banner{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #fff;
+    padding: 14px 16px;
+    border-radius: 16px;
+    margin-bottom: 12px;
+  }
+
+  .mapp-sheet-list{
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+  }
+
+  .mapp-sheet-item{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    text-decoration: none !important;
+    color: #0f172a;
+  }
+
+  .mapp-sheet-item:last-child{
+    border-bottom: 0;
+  }
+
+  .mapp-sheet-icon{
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+
+  .mapp-sheet-title{
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .mapp-sheet-desc{
+    font-size: 11.5px;
+    color: #64748b;
+  }
+
+  .bg-soft-blue { background: #eff6ff; color: #2563eb; }
+  .bg-soft-green { background: #ecfdf5; color: #059669; }
+  .bg-soft-amber { background: #fffbeb; color: #d97706; }
+  .bg-soft-rose { background: #fff1f2; color: #e11d48; }
+  .bg-soft-purple { background: #f5f3ff; color: #7c3aed; }
+  .bg-soft-cyan { background: #ecfeff; color: #0891b2; }
 
   #header .navbar-nav-wrap{
     flex-wrap: nowrap;

@@ -4,6 +4,72 @@
 
 @section('css')
 <link href="admin_asset/select2/css/select2.min.css" rel="stylesheet">
+<style>
+  @media (max-width: 767.98px) {
+    .m-profile-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      gap: 2px;
+    }
+    .m-profile-tab-btn {
+      border: 0;
+      background: transparent;
+      padding: 8px 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #475569;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .m-profile-tab-btn.active {
+      background: #fff;
+      color: #2563eb;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .m-profile-section-hidden {
+      display: none !important;
+    }
+    .profile-cover,
+    .profile-cover-img-wrapper {
+      height: 76px !important;
+    }
+    .profile-cover-avatar {
+      width: 72px !important;
+      height: 72px !important;
+      margin-top: -36px !important;
+    }
+    .col-lg-9 .card-body {
+      padding: 12px 14px !important;
+    }
+    .col-lg-9 .form-group {
+      margin-bottom: 10px !important;
+    }
+    .col-lg-9 .col-form-label {
+      padding-top: 0 !important;
+      padding-bottom: 3px !important;
+      font-size: 12px !important;
+      font-weight: 600;
+      color: #475569;
+    }
+    .col-lg-9 .form-control {
+      height: 38px;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+    .col-lg-9 .btn[type="submit"],
+    .col-lg-9 #btnUpdateSecondaryEmail {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+  }
+</style>
 @endsection
 
 @section('body') data-offset="80" data-hs-scrollspy-options='{"target": "#navbarSettings"}' @endsection
@@ -36,7 +102,7 @@
         <!-- End Page Header -->
 
         <div class="row">
-          <div class="col-lg-3">
+          <div class="col-lg-3 d-none d-lg-block">
             <!-- Navbar -->
             <div class="navbar-vertical navbar-expand-lg mb-3 mb-lg-5">
               <!-- Navbar Toggle -->
@@ -69,22 +135,6 @@
                       <i class="tio-user-outlined nav-icon"></i> Basic information
                     </a>
                   </li>
-                  <li class="nav-item">
-                    <a class="nav-link" href="#emailSection">
-                      <i class="tio-online nav-icon"></i> Email
-                    </a>
-                  </li>
-                  <li class="nav-item">
-                    <a class="nav-link" href="#passwordSection">
-                      <i class="tio-lock-outlined nav-icon"></i> Password
-                    </a>
-                  </li>
-                
-                  <li class="nav-item">
-                    <a class="nav-link" href="#deleteAccountSection">
-                      <i class="tio-delete-outlined nav-icon"></i> Delete account
-                    </a>
-                  </li>
                 </ul>
                 <!-- End Navbar Nav -->
               </div>
@@ -94,7 +144,7 @@
 
           <div class="col-lg-9">
             <!-- Card -->
-            <div class="card mb-3 mb-lg-5">
+            <div class="card mb-3 mb-lg-5 d-none d-md-block">
               <!-- Profile Cover -->
               <div class="profile-cover">
                 <div class="profile-cover-img-wrapper">
@@ -162,15 +212,17 @@
             <!-- End Card -->
 
             <!-- Card -->
-            <div class="card mb-3 mb-lg-5">
-              <div class="card-header">
+            <div class="card mb-3 mb-lg-5 m-prof-sec" data-m-prof="profile">
+              <div class="card-header d-none d-md-flex">
                 <h2 class="card-title h4">Thông tin cá nhân</h2>
               </div>
 
               <!-- Body -->
               <div class="card-body">
-                <p class="">Nhóm / Sàn chỉ thay đổi được 1 lần. Vui lòng kiểm tra kỹ trước khi cập nhật !!!</p>
-                <p class=""><i>Lỗi hoặc không thực hiện được xin liên hệ: 0977572947 (zalo)</i></p>
+                <div class="p-2 mb-3 rounded" style="background: #fffbeb; border: 1px solid #fde68a; font-size: 11.5px; color: #92400e; border-radius: 10px !important; line-height: 1.4;">
+                  <div><i class="tio-info-outined mr-1"></i> Nhóm / Sàn chỉ thay đổi được 1 lần. Vui lòng kiểm tra kỹ trước khi cập nhật!</div>
+                  <div class="mt-1"><em>Hỗ trợ kỹ thuật: <a href="https://zalo.me/0977572947" target="_blank" style="color: #92400e; font-weight: 700;">0977572947 (Zalo)</a></em></div>
+                </div>
                 <!-- Form -->
                 <form action="{{ route('account.update') }}" method="POST">
                     @csrf
@@ -180,7 +232,7 @@
 
                     <div class="col-sm-9">
                       <div class="input-group input-group-sm-down-break">
-                        <input required type="text" name="employee_code" class="form-control" value="{{ $user->employee_code }}" placeholder="VD: IDC0116">
+                        <input type="text" name="employee_code" class="form-control" value="{{ $user->employee_code }}" placeholder="VD: IDC0116" readonly style="background-color: #f1f5f9; color: #64748b; cursor: not-allowed;">
                       </div>
                     </div>
                   </div>
@@ -242,7 +294,7 @@
             <!-- End Card -->
 
             <!-- Card -->
-            <div id="emailSection" class="card mb-3 mb-lg-5">
+            <div id="emailSection" class="card mb-3 mb-lg-5 d-none">
               <div class="card-header">
                 <h3 class="card-title h4">Email</h3>
               </div>
@@ -285,7 +337,7 @@
             <!-- End Card -->
 
             <!-- Card -->
-            <div id="passwordSection" class="card mb-3 mb-lg-5">
+            <div id="passwordSection" class="card mb-3 mb-lg-5 d-none">
               <div class="card-header">
                 <h4 class="card-title">Change your password</h4>
               </div>
@@ -364,7 +416,7 @@
 
 
             <!-- Card -->
-            <div id="deleteAccountSection" class="card mb-3 mb-lg-5">
+            <div id="deleteAccountSection" class="card mb-3 mb-lg-5 d-none">
               <div class="card-header">
                 <h4 class="card-title">Delete your account</h4>
               </div>
@@ -520,6 +572,21 @@
                 showCenterError('Có lỗi xảy ra. Vui lòng thử lại.');
             }
         });
+    });
+
+    function switchMobileProfileTab(tabKey, btnEl) {
+        if (btnEl) {
+            $('.m-profile-tab-btn').removeClass('active');
+            $(btnEl).addClass('active');
+        }
+        $('.m-prof-sec').each(function () {
+            var isMatch = $(this).attr('data-m-prof') === tabKey;
+            $(this).toggleClass('m-profile-section-hidden', !isMatch);
+        });
+    }
+
+    $(document).ready(function () {
+        switchMobileProfileTab('profile');
     });
     </script>
 

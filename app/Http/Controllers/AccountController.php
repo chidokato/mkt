@@ -319,23 +319,21 @@ class AccountController extends Controller
             $deptLv2 = $deptLv3?->parentDepartment;
             $deptLv1 = $deptLv2?->parentDepartment;
 
-            // Cáº­p nháº­t user
+            // Cập nhật user (không cho phép thay đổi employee_code)
             $user->update([
                 'yourname'        => $data['yourname'],
                 'phone'           => $data['phone'],
                 'address'         => $data['address'],
                 'department_id'   => $data['department_id'],      // LV3
-                'employee_code'   => $data['employee_code'] ?? null,
                 'department_lv1'  => $deptLv1?->id,               // ID
                 'department_lv2'  => $deptLv2?->id,               // ID
             ]);
         }else{
-            // Cáº­p nháº­t user
+            // Cập nhật user (không cho phép thay đổi employee_code)
             $user->update([
                 'yourname'        => $data['yourname'],
                 'phone'           => $data['phone'],
                 'address'         => $data['address'],
-                'employee_code'   => $data['employee_code'] ?? null,
             ]);
         }
         
@@ -494,12 +492,15 @@ class AccountController extends Controller
             $deptLv2 = $deptLv3->parentDepartment;   // OK
             $deptLv1 = $deptLv2?->parentDepartment;  // OK
 
+            $channelId = isset($data['channel_id'][$key]) ? (int) $data['channel_id'][$key] : null;
+            $rate = ($channelId === 7) ? 50 : ($post->rate ?? null);
+
             Task::create([
                 'user_id' => Auth::id(),
                 'user' => $data['user_id'][$key] ?? null,
                 'post_id' => $postId,
-                'channel_id' => $data['channel_id'][$key] ?? null,
-                'rate' => $post->rate ?? null,
+                'channel_id' => $channelId,
+                'rate' => $rate,
                 'days' => $data['days'][$key] ?? null,
                 'approved' => 0,
                 

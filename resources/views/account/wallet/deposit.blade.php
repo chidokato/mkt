@@ -3,6 +3,49 @@
 @section('title') Cong Ty Co Phan Bat Dong San Indochine @endsection
 
 @section('css')
+<style>
+  @media (max-width: 767.98px) {
+    .deposit-qr-wrap .maqr {
+      max-width: 165px !important;
+      margin: 0 auto;
+    }
+    .deposit-qr-wrap .price {
+      font-size: 1.35rem !important;
+      margin-bottom: 0.75rem !important;
+    }
+    .deposit-card .card-body {
+      padding: 12px 14px !important;
+    }
+  }
+  .unc-upload-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px 12px;
+    border: 2px dashed #3b82f6;
+    border-radius: 14px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .unc-upload-box.has-file {
+    border-color: #10b981;
+    background: #ecfdf5;
+    color: #047857;
+  }
+  .unc-upload-box input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+</style>
 @endsection
 
 @section('body') @endsection
@@ -26,9 +69,9 @@
 
     <div class="row">
         <div class="col-lg-6">
-            <div class="card mb-3">
-                <div class="card-header">
-                    <h2 class="card-header-title h5">Nap tien</h2>
+            <div class="card mb-3 deposit-card">
+                <div class="card-header d-none d-md-flex">
+                    <h2 class="card-header-title h5">Nạp tiền</h2>
                 </div>
                 <div class="card-body">
                     @if(session('success'))
@@ -39,41 +82,53 @@
                         @php
                             $remainSeconds = max(0, now()->diffInSeconds(\Carbon\Carbon::parse($activeDeposit->expires_at), false));
                         @endphp
-                        <div class="alert alert-info text-center d-flex align-items-center justify-content-center" style="gap:5px; padding: 2px;">
-                            Vui long chuyen khoan dung so tien va upload UNC trong
-                            <span id="countdown"
+                        <div class="alert alert-info text-center mb-2" style="padding: 8px 12px; border-radius: 12px; font-size: 12px; line-height: 1.4;">
+                            Vui lòng chuyển khoản đúng số tiền và tải ảnh UNC trong
+                            <strong id="countdown"
                                 data-remain="{{ $remainSeconds }}"
-                                data-expire-url="{{ route('wallet.deposit.expire', $activeDeposit->id) }}"></span>
-                            phut
+                                data-expire-url="{{ route('wallet.deposit.expire', $activeDeposit->id) }}"
+                                style="font-size: 13.5px;"></strong> phút
                         </div>
 
-                        <div class="bankinfo">
+                        <div class="bankinfo deposit-qr-wrap">
                             <div class="maqr">
-                                <img class="w-100" src="account/img/qr/phamthithuhang.jpg" alt="QR">
-                                <div>So tien nap</div>
-                                <div class="price">{{ number_format($activeDeposit->amount) }} d</div>
+                                <img class="w-100 rounded" src="account/img/qr/phamthithuhang.jpg" alt="QR">
+                                <div class="text-muted mt-1" style="font-size: 11.5px;">Số tiền cần nạp</div>
+                                <div class="price">{{ number_format($activeDeposit->amount) }} đ</div>
                             </div>
                         </div>
                         <div class="bankname">
                             <form method="POST" action="{{ route('wallet.deposit.upload', $activeDeposit->id) }}" enctype="multipart/form-data">
                                 @csrf
-                                <div class="form-group">
-                                    <label>Ngan hang:</label>
-                                    <input disabled type="text" class="form-control" value="VP BANK (Viet Nam Thinh Vuong)">
+                                <div class="p-2 mb-3 rounded" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px !important; font-size: 12px;">
+                                    <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: #f1f5f9 !important;">
+                                        <span class="text-muted">Ngân hàng</span>
+                                        <strong class="text-dark">VP BANK</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: #f1f5f9 !important;">
+                                        <span class="text-muted">Chủ tài khoản</span>
+                                        <strong class="text-dark">PHAM THI THU HANG</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center py-1">
+                                        <span class="text-muted">Số tài khoản</span>
+                                        <span class="d-inline-flex align-items-center" style="gap: 6px;">
+                                            <strong class="text-primary" id="bankAccNum">20825092002</strong>
+                                            <button type="button" class="btn btn-xs btn-soft-primary py-0 px-2" style="border-radius: 6px; font-size: 10.5px;" onclick="navigator.clipboard && navigator.clipboard.writeText('20825092002'); this.textContent='Đã chép';">Copy</button>
+                                        </span>
+                                    </div>
                                 </div>
-                                <div class="form-group">
-                                    <label>Tai khoan:</label>
-                                    <input disabled type="text" class="form-control" value="PHAM THI THU HANG">
+
+                                <div class="mb-3">
+                                    <label class="unc-upload-box mb-0" id="uncUploadBox">
+                                        <input type="file" name="proof_image" id="uncFileInput" accept="image/*" required onchange="onUncFileChange(this)">
+                                        <i class="tio-cloud-upload mb-1" style="font-size: 26px;"></i>
+                                        <div class="font-weight-bold" id="uncUploadTitle" style="font-size: 13.5px;">Tải lên ảnh UNC chuyển khoản</div>
+                                        <div id="uncUploadSub" style="font-size: 11px; opacity: 0.85;">Chạm để chọn ảnh từ thiết bị *</div>
+                                    </label>
                                 </div>
-                                <div class="form-group">
-                                    <label>Ten tai khoan:</label>
-                                    <input disabled type="text" class="form-control" value="20825092002">
-                                </div>
-                                <div class="form-group">
-                                    <label>Anh UNC</label>
-                                    <input type="file" name="proof_image" class="form-control" accept="image/*" required>
-                                </div>
-                                <button class="btn btn-primary w-100">Gui yeu cau nap tien !!</button>
+                                <button class="btn btn-primary w-100 font-weight-bold py-2" style="border-radius: 14px; font-size: 14px; background: linear-gradient(135deg, #2563eb, #1d4ed8); border: 0; box-shadow: 0 6px 16px rgba(37,99,235,0.25);">
+                                    <i class="tio-checkmark-circle mr-1"></i> Gửi xác nhận nạp tiền
+                                </button>
                             </form>
                         </div>
                     @else
@@ -92,24 +147,81 @@
                                 <input type="hidden" id="amount_raw" name="amount">
 
                                 <div class="invalid-feedback">
-                                    So tien phai >= 10.000 va la boi so cua 1.000
+                                    Số tiền phải >= 10.000 và là bội số của 1.000
                                 </div>
                             </div>
-                            <button class="btn btn-primary w-100">Tao lenh nap va hien QR</button>
+
+                            <div class="d-grid d-md-none mb-3" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                                @foreach([500000 => '500.000đ', 1000000 => '1.000.000đ', 2000000 => '2.000.000đ', 5000000 => '5.000.000đ', 10000000 => '10.000.000đ', 20000000 => '20.000.000đ'] as $presetVal => $presetLabel)
+                                    <button type="button" class="btn btn-sm btn-white border font-weight-bold py-2" style="border-radius: 12px; font-size: 12px;" onclick="document.getElementById('amount').value='{{ number_format($presetVal, 0, ',', '.') }}'; document.getElementById('amount_raw').value='{{ $presetVal }}'; document.getElementById('amount').dispatchEvent(new Event('input'));">
+                                        {{ $presetLabel }}
+                                    </button>
+                                @endforeach
+                            </div>
+                            <button class="btn btn-primary w-100 font-weight-bold py-2" style="border-radius: 14px; font-size: 14px; background: linear-gradient(135deg, #2563eb, #1d4ed8); border: 0; box-shadow: 0 6px 16px rgba(37,99,235,0.25);">Tạo lệnh nạp và hiện QR</button>
                         </form>
                     @endif
                 </div>
             </div>
         </div>
 
-        <div class="col-lg-6">
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-header-title h5">Lich su nap tien</h2>
+        <div class="col-lg-6" id="depositHistory">
+            <div class="card bg-transparent-mobile">
+                <div class="card-header d-none d-md-flex">
+                    <h2 class="card-header-title h5">Lịch sử nạp tiền</h2>
                 </div>
 
-                <div class="card-body">
-                    <div class="table-responsive datatable-custom">
+                <div class="card-body p-0 p-md-3">
+                    <!-- Mobile Cards (< 768px) -->
+                    <div class="d-block d-md-none mt-2">
+                        <div class="font-weight-bold text-dark mb-2" style="font-size: 13.5px;">Lịch sử nạp tiền</div>
+                        @forelse($deposits as $d)
+                            <div class="card border-0 mb-2" style="border-radius: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);">
+                                <div class="card-body" style="padding: 10px 12px;">
+                                    <div class="d-flex justify-content-between align-items-center" style="gap: 8px;">
+                                        <strong class="text-dark" style="font-size: 14px;">{{ number_format($d->amount) }} đ</strong>
+                                        @switch($d->status)
+                                            @case('pending_upload')
+                                                <span class="badge badge-soft-warning rounded-pill" style="font-size: 10.5px;">Chờ chuyển khoản</span>
+                                                @break
+                                            @case('pending')
+                                                <span class="badge badge-soft-primary rounded-pill" style="font-size: 10.5px;">Chờ duyệt</span>
+                                                @break
+                                            @case('approved')
+                                                <span class="badge badge-soft-success rounded-pill" style="font-size: 10.5px;">Đã duyệt</span>
+                                                @break
+                                            @case('rejected')
+                                                <span class="badge badge-soft-danger rounded-pill" style="font-size: 10.5px;">Từ chối</span>
+                                                @break
+                                            @case('expired')
+                                                <span class="badge badge-soft-secondary rounded-pill" style="font-size: 10.5px;">Hết hạn</span>
+                                                @break
+                                            @case('canceled')
+                                                <span class="badge badge-soft-dark rounded-pill" style="font-size: 10.5px;">Đã hủy</span>
+                                                @break
+                                            @default
+                                                <span class="badge badge-soft-light rounded-pill">-</span>
+                                        @endswitch
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-1 pt-1" style="border-top: 1px solid #f1f5f9; font-size: 11px;">
+                                        <div class="text-muted text-truncate pr-2">
+                                            <span class="text-info font-weight-semi-bold">{{ $d->transaction_code ?? '-' }}</span>
+                                            • {{ $d->created_at->format('d/m/Y H:i') }}
+                                        </div>
+                                        @if($d->proof_image)
+                                            <button type="button" class="btn btn-xs btn-soft-primary flex-shrink-0 btn-proof-modal" data-src="{{ $d->proof_image_url }}" style="border-radius: 8px; padding: 2px 8px; font-size: 11px;">
+                                                Xem UNC
+                                            </button>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="card border-0 p-3 text-center text-muted" style="border-radius: 12px; font-size: 12.5px;">Chưa có lệnh nạp tiền</div>
+                        @endforelse
+                    </div>
+
+                    <div class="table-responsive datatable-custom d-none d-md-block">
                         <table class="table table-lg table-thead-bordered table-nowrap table-align-middle card-table">
                             <thead class="thead-light">
                                 <tr>
@@ -443,5 +555,20 @@ $(document).on('change', '.js-ajax-upload-proof', async function() {
         label.text(originalText);
     }
 });
+
+function onUncFileChange(input) {
+    var box = document.getElementById('uncUploadBox');
+    var title = document.getElementById('uncUploadTitle');
+    var sub = document.getElementById('uncUploadSub');
+    if (input.files && input.files[0]) {
+        box.classList.add('has-file');
+        title.textContent = 'Đã chọn ảnh UNC';
+        sub.textContent = input.files[0].name;
+    } else {
+        box.classList.remove('has-file');
+        title.textContent = 'Tải lên ảnh UNC chuyển khoản';
+        sub.textContent = 'Chạm để chọn ảnh từ thiết bị *';
+    }
+}
 </script>
 @endsection

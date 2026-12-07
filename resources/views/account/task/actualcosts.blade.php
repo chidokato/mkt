@@ -21,6 +21,10 @@
     width: 100% !important;
   }
 
+  body > .select2-container--open {
+    width: auto !important;
+  }
+
   .select2-container .select2-selection--single,
   .select2-container .select2-selection--multiple {
     min-height: 40px;
@@ -137,6 +141,14 @@
     color: #1f3f6b !important;
   }
 
+  .select2-container--open {
+    z-index: 2150 !important;
+  }
+
+  .m-opt-hidden {
+    display: none !important;
+  }
+
   /* Mobile Filter Popup Styles */
   @media (max-width: 991.98px) {
     #filterCollapse {
@@ -179,6 +191,46 @@
       padding: 0 !important;
       border: none !important;
     }
+
+    @media (max-width: 767.98px) {
+      #filterCollapse {
+        display: block !important;
+        visibility: hidden;
+        position: fixed;
+        top: auto !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        max-height: 84vh;
+        overflow-y: auto;
+        z-index: 1060 !important;
+        background: #fff;
+        border-radius: 22px 22px 0 0 !important;
+        box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.22);
+        padding: 16px 16px 28px;
+        transform: translateY(100%);
+        transition: transform .25s cubic-bezier(0.2, 0.8, 0.2, 1), visibility .25s ease;
+      }
+      #filterCollapse.show {
+        visibility: visible;
+        transform: translateY(0) !important;
+      }
+      .filter-backdrop {
+        z-index: 1055 !important;
+      }
+      #filterBar {
+        margin-left: -4px;
+        margin-right: -4px;
+      }
+      #filterBar > [class*="col-"] {
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+      #filterBar .form-group {
+        margin-bottom: 8px;
+      }
+    }
     
     /* Prevent iOS auto-zoom on focus */
     input[type="text"],
@@ -196,6 +248,61 @@
   @media (min-width: 992px) {
     .mobile-filter-header, .filter-backdrop {
       display: none !important;
+    }
+    #filterBar {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      margin-left: 0;
+      margin-right: 0;
+      gap: 8px;
+    }
+    #filterBar > [class*="col-"] {
+      padding-left: 0;
+      padding-right: 0;
+      max-width: none;
+    }
+    #filterBar .form-group {
+      margin-bottom: 0;
+    }
+    .filter-col-report   { flex: 1 1 180px; min-width: 165px; max-width: 215px; }
+    .filter-col-user     { flex: 0 0 240px; width: 240px; }
+    .filter-col-approved { flex: 1 1 130px; min-width: 120px; max-width: 160px; }
+    .filter-col-paid     { flex: 1 1 155px; min-width: 140px; max-width: 210px; }
+    .filter-col-post     { flex: 1 1 165px; min-width: 150px; max-width: 240px; }
+    .filter-col-more     { flex: 0 0 auto; width: auto; position: relative; margin-left: auto; }
+    .filter-col-reset    { flex: 0 0 40px; width: 40px; }
+    #mobileHandlerList   { min-width: 300px; }
+
+    .more-filters-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 320px;
+      background: #fff;
+      border: 1px solid #dfe7f3;
+      border-radius: 12px;
+      box-shadow: 0 14px 32px rgba(18, 38, 63, .14);
+      padding: 14px;
+      z-index: 2050;
+    }
+    .more-filters-menu.is-open {
+      display: block;
+    }
+    .more-filters-menu .more-filters-grid {
+      margin-left: 0;
+      margin-right: 0;
+    }
+    .more-filters-menu .more-filter-field {
+      flex: 0 0 100%;
+      max-width: 100%;
+      padding-left: 0;
+      padding-right: 0;
+      margin-bottom: 10px;
+    }
+    .more-filters-menu .more-filter-field:last-child {
+      margin-bottom: 0;
     }
   }
   .swal2-container {
@@ -341,14 +448,38 @@
     <!-- End Row -->
   </div>
 
-  <div class="d-flex mb-3 d-lg-none">
+  <!-- Mobile App Filter Bar (< 768px) -->
+  <div class="d-block d-md-none mb-2">
+    <div class="d-flex align-items-center" style="gap: 6px;">
+      <form id="mobileReportForm" method="GET" action="{{ url()->current() }}" class="flex-grow-1 min-w-0 mb-0">
+        <select name="report_id" id="mobileReportSelect" class="form-control select2 mobile-report-s2">
+          <option value="">Tất cả kỳ</option>
+          @foreach(($reports ?? []) as $rep)
+            <option value="{{ $rep->id }}" {{ (string)($selectedReportId ?? '') === (string)$rep->id ? 'selected' : '' }}>
+              {{ $rep->name ?? ('Kỳ #' . $rep->id) }}
+            </option>
+          @endforeach
+        </select>
+      </form>
+      <button type="button" class="btn btn-white border flex-shrink-0 d-inline-flex align-items-center justify-content-center" data-toggle="collapse" data-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse" style="height: 40px; border-radius: 12px; font-size: 12.5px; font-weight: 600; padding: 0 10px; border-color: #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,0.04); white-space: nowrap;">
+        <i class="tio-filter-list mr-1 text-primary"></i> Lọc thêm
+      </button>
+      <a href="{{ url()->current() }}" id="mobileRefreshBtn" title="Tải lại / Reset bộ lọc" class="btn btn-white border flex-shrink-0 d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 40px; border-radius: 12px; padding: 0; border-color: #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,0.04);">
+        <i class="tio-refresh text-primary" style="font-size: 16px;"></i>
+      </a>
+    </div>
+  </div>
+
+  <div class="d-none d-md-flex mb-3 d-lg-none">
     <button class="btn btn-primary flex-grow-1 mr-2" type="button" data-toggle="collapse" data-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
       <i class="tio-filter-list mr-1"></i> Lọc thông tin
     </button>
-    <a href="{{ url()->current() }}" class="btn btn-warning">Reset</a>
+    <a href="{{ url()->current() }}" class="btn d-inline-flex align-items-center justify-content-center js-reset-filter" title="Reset bộ lọc" aria-label="Reset bộ lọc" style="width: 40px; height: 40px; border-radius: 10px; padding: 0; background: #fef3c7; color: #b45309; border: 1px solid #fde68a;">
+      <i class="tio-refresh" style="font-size: 18px;"></i>
+    </a>
   </div>
 
-  <div class="card overflow-hidden mb-3 mb-lg-5">
+  <div class="card mb-3 mb-lg-5 border-0 shadow-none bg-transparent-mobile">
     <div class="filter-backdrop"></div>
     <div class="collapse d-lg-block" id="filterCollapse">
       <div class="mobile-filter-header">
@@ -363,7 +494,7 @@
           <form id="filterForm" method="GET" action="{{ url()->current() }}">
             <div class="row" id="filterBar">
               
-              <div class="col-sm-2 col-md-2">
+              <div class="col-sm-2 col-md-2 d-none d-md-block filter-col-report">
                 <div class="form-group">
                   <select name="report_id" class="form-control select2">
                   <option value="">-- Thời gian --</option>
@@ -376,9 +507,9 @@
                 </div>
               </div>
 
-              <div class="col-sm-6 col-md-6">
+              <div class="col-sm-6 col-md-6 filter-col-user">
                     <div class="form-group">
-                        <select name="handler_ids[]" class="form-control yourname2" multiple>
+                        <select name="handler_ids[]" id="handlerSelectDesktop" class="d-none" multiple>
                             @foreach($users as $us)
                                 <option value="{{ $us->id }}"
                                     data-department="{{ $us->department?->name }}"
@@ -387,42 +518,69 @@
                                 </option>
                             @endforeach
                         </select>
+
+                        <div class="position-relative" id="mobileUserPicker">
+                            <div class="position-relative">
+                                <input type="text" id="mobileHandlerSearch" class="form-control" placeholder="Tìm theo tên nhân sự..." autocomplete="off" style="padding-left: 34px; padding-right: 52px; height: 40px; border-radius: 10px; border: 1px solid #dfe7f3;">
+                                <i class="tio-search text-muted position-absolute" style="left: 11px; top: 50%; transform: translateY(-50%); font-size: 15px;"></i>
+                                <button type="button" id="mobileHandlerCloseList" class="btn btn-xs btn-white position-absolute d-none" style="right: 6px; top: 50%; transform: translateY(-50%); padding: 2px 6px; font-size: 11px; border-radius: 8px;">Xong</button>
+
+                                <div id="mobileHandlerList" class="d-none mt-1 bg-white border" style="position: absolute; left: 0; right: 0; top: 100%; z-index: 2100; border-radius: 14px; max-height: 260px; overflow-y: auto; box-shadow: 0 12px 32px rgba(15,23,42,0.18); border-color: #e2e8f0 !important; padding: 6px;">
+                                @foreach($users as $us)
+                                    @php $isPicked = in_array($us->id, (array) request('handler_ids', [])); @endphp
+                                    <div class="m-user-opt d-flex align-items-center justify-content-between px-2 py-2 {{ $isPicked ? 'is-selected' : '' }}"
+                                         data-id="{{ $us->id }}"
+                                         data-name="{{ $us->yourname }}"
+                                         data-search="{{ mb_strtolower($us->yourname . ' ' . ($us->department?->name ?? '')) }}"
+                                         style="border-radius: 10px; cursor: pointer; font-size: 13px; margin-bottom: 2px;">
+                                        <div class="min-w-0 pr-2">
+                                            <span class="font-weight-semi-bold text-dark m-user-opt-name">{{ $us->yourname }}</span>
+                                        </div>
+                                        <div class="d-flex align-items-center flex-shrink-0" style="gap: 6px;">
+                                            @if($us->department?->name)
+                                                <span class="text-muted" style="font-size: 11px;">{{ $us->department->name }}</span>
+                                            @endif
+                                            <i class="tio-checkmark-circle text-primary m-user-opt-check {{ $isPicked ? '' : 'd-none' }}" style="font-size: 16px;"></i>
+                                        </div>
+                                    </div>
+                                @endforeach
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-
-              <div class="col-sm-2 col-md-2">
+              <div class="col-sm-2 col-md-2 filter-col-approved">
                 <div class="form-group">
-                  <select name="approved" class="form-control select2">
-                    <option value="">-- Duyệt ??</option>
-                    <option value="1" {{ request('approved') === '1' ? 'selected' : '' }}>
-                        Đã duyệt
-                    </option>
-                    <option value="0" {{ request('approved') === '0' ? 'selected' : '' }}>
-                        Chưa duyệt
-                    </option>
-                    
-                  </select>
+                  <div class="d-none d-md-block">
+                    <select name="approved" id="filterApprovedSelect" class="form-control select2">
+                      <option value="">-- Duyệt ??</option>
+                      <option value="1" {{ request('approved') === '1' ? 'selected' : '' }}>
+                          Đã duyệt
+                      </option>
+                      <option value="0" {{ request('approved') === '0' ? 'selected' : '' }}>
+                          Chưa duyệt
+                      </option>
+                    </select>
+                  </div>
+                  <div class="d-flex d-md-none align-items-center" style="gap: 6px;">
+                    <button type="button" class="btn btn-xs rounded-pill flex-fill js-approved-chip {{ !request()->filled('approved') ? 'btn-primary' : 'btn-white border' }}" data-val="" style="font-size: 12px; font-weight: 600; padding: 8px 10px;">Tất cả</button>
+                    <button type="button" class="btn btn-xs rounded-pill flex-fill js-approved-chip {{ request('approved') === '1' ? 'btn-primary' : 'btn-white border' }}" data-val="1" style="font-size: 12px; font-weight: 600; padding: 8px 10px;">Đã duyệt</button>
+                    <button type="button" class="btn btn-xs rounded-pill flex-fill js-approved-chip {{ request('approved') === '0' ? 'btn-primary' : 'btn-white border' }}" data-val="0" style="font-size: 12px; font-weight: 600; padding: 8px 10px;">Chờ duyệt</button>
+                  </div>
                 </div>
               </div>
 
-              <div class="col-sm-2 col-md-2">
+              <div class="col-6 col-sm-2 col-md-2 filter-col-paid">
                 <div class="form-group">
-                  <select name="paid" class="form-control select2">
-                  <option value="">-- Đóng tiền ??</option>
-                  <option value="1" {{ request('paid') === '1' ? 'selected' : '' }}>
-                      Đã đóng
-                  </option>
-                  <option value="0" {{ request('paid') === '0' ? 'selected' : '' }}>
-                      Chưa đóng
-                  </option>
+                  <select name="department_id" class="form-control select2">
+                  <option value="">-- Phòng/nhóm --</option>
+                  {!! $departmentOptions !!}
                 </select>
                 </div>
               </div>
 
-              
-
-              <div class="col-sm-2 col-md-2">
+              <div class="col-6 col-sm-2 col-md-2 filter-col-post">
                 <div class="form-group">
                   <select name="post_id" class="form-control select2">
                   <option value="">-- Dự án --</option>
@@ -435,57 +593,76 @@
                 </div>
               </div>
 
-              <div class="col-sm-2 col-md-2">
-                <div class="form-group">
-                  <select name="department_id" class="form-control select2">
-                  <option value="">-- Phòng/nhóm --</option>
-                  {!! $departmentOptions !!}
-                </select>
+              <div class="col-12 col-sm-10 col-md-10 filter-col-more" id="moreFiltersDropdown">
+                <button type="button" id="moreFiltersBtn" class="btn btn-white border d-none d-lg-inline-flex align-items-center justify-content-center" style="height: 40px; border-radius: 10px; border-color: #dfe7f3 !important; padding: 0 12px; white-space: nowrap; gap: 6px; font-size: 13.5px; color: #334257;">
+                  <i class="tio-filter-list"></i>
+                  <span>Lọc thêm</span>
+                  <span id="moreFiltersCount" class="badge badge-primary badge-pill d-none">0</span>
+                </button>
+
+                <div id="moreFiltersMenu" class="more-filters-menu">
+                  <div class="row more-filters-grid">
+                    <div class="col-6 col-sm-3 more-filter-field">
+                      <div class="form-group">
+                        <select name="paid" class="form-control select2">
+                          <option value="">-- Đóng tiền ??</option>
+                          <option value="1" {{ request('paid') === '1' ? 'selected' : '' }}>
+                            Đã đóng
+                          </option>
+                          <option value="0" {{ request('paid') === '0' ? 'selected' : '' }}>
+                            Chưa đóng
+                          </option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="col-6 col-sm-3 more-filter-field">
+                      <div class="form-group">
+                        <select name="channel_id" class="form-control select2">
+                          <option value="">-- Kênh ??</option>
+                          {!! $channelsOptions !!}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="col-6 col-sm-3 more-filter-field">
+                      <div class="form-group">
+                        <select name="outstanding" class="form-control select2">
+                          <option value="">-- Đối soát ??</option>
+                          <option {{ request('outstanding') === '1' ? 'selected' : '' }} value="1">-- Đóng thêm ??</option>
+                          <option {{ request('outstanding') === '0' ? 'selected' : '' }} value="0">-- Trả lại ??</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="col-6 col-sm-3 more-filter-field">
+                      <div class="form-group">
+                        <select name="settled" class="form-control select2">
+                          <option value="">-- Tất toán ??</option>
+                          <option value="1" {{ request('settled') === '1' ? 'selected' : '' }}>
+                            Đã tất toán
+                          </option>
+                          <option value="0" {{ request('settled') === '0' ? 'selected' : '' }}>
+                            Chưa tất toán
+                          </option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div class="col-sm-2 col-md-2">
-                <div class="form-group">
-                  <select name="channel_id" class="form-control select2">
-                  <option value="">-- Kênh ??</option>
-                  {!! $channelsOptions !!}
-                </select>
-                </div>
-              </div>
-
-              <div class="col-sm-2 col-md-2">
-                <div class="form-group">
-                  <select name="outstanding" class="form-control select2">
-                  <option value="">-- Đối soát ??</option>
-                  <option {{ request('outstanding') === '1' ? 'selected' : '' }} value="1">-- Đóng thêm ??</option>
-                  <option {{ request('outstanding') === '0' ? 'selected' : '' }} value="0">-- Trả lại ??</option>
-
-                </select>
-                </div>
-              </div>
-
-              <div class="col-sm-2 col-md-2">
-                <div class="form-group">
-                  <select name="settled" class="form-control select2">
-                  <option value="">-- Tất toán ??</option>
-                  <option value="1" {{ request('settled') === '1' ? 'selected' : '' }}>
-                      Đã tất toán
-                  </option>
-                  <option value="0" {{ request('settled') === '0' ? 'selected' : '' }}>
-                      Chưa tất toán
-                  </option>
-                </select>
-                </div>
-              </div>
-
-              <div class="col-sm-2 col-md-2">
-                <div class="form-group">
-                  <button type="submit" class="btn btn-primary" id="btnSearch">Lọc</button>
-                  <a href="{{ url()->current() }}" class="btn btn-warning" id="btnReset">Reset</a>
+              <div class="col-6 col-sm-2 col-md-2 d-flex align-items-start filter-col-reset">
+                <div class="form-group mb-0">
+                  <a href="{{ url()->current() }}" class="btn d-inline-flex align-items-center justify-content-center js-reset-filter" id="btnReset" title="Reset bộ lọc" aria-label="Reset bộ lọc" style="width: 40px; height: 40px; border-radius: 10px; padding: 0; background: #fef3c7; color: #b45309; border: 1px solid #fde68a;">
+                    <i class="tio-refresh" style="font-size: 18px;"></i>
+                  </a>
                 </div>
               </div>
 
             </div>
+
+            <div id="mobileSelectedHandlers" class="d-flex flex-wrap mt-2 d-none" style="gap: 6px;"></div>
           </form>
         </div>
         
@@ -520,8 +697,11 @@
   </div>
   @endif
 
+  @include('account.task.partials._mobile_cards', ['tasks' => $tasks, 'sum_actual_costs' => $sum_actual_costs ?? 0])
+
   <!-- Table -->
-  <div class="table-responsive datatable-custom">
+  <div class="w-100 overflow-hidden">
+  <div class="table-responsive datatable-custom d-none d-md-block">
   <table id="taskTable" class="table table-lg table-thead-bordered table-nowrap table-align-middle card-table">
     <thead class="thead-light">
       <tr>
@@ -568,6 +748,7 @@
       @include('account.task.partials._rows', ['tasks' => $tasks])
     </tbody>
   </table>
+  </div>
 </div>
 
   </div>
@@ -766,37 +947,6 @@
 <script src="admin_asset/select2/js/select2-searchInputPlaceholder.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 <script src="account/js/account.js?v={{ filemtime(public_path('account/js/account.js')) }}"></script>
-
-<script>
-$(document).ready(function () {
-    $('.yourname2').select2({
-        width: '100%',
-        placeholder: "Tìm theo tên",
-        allowClear: true,
-        templateResult: function (data) {
-
-            if (!data.id) return data.text;
-
-            let department = $(data.element).data('department') ?? '';
-
-            return $(`
-                <div style="position:relative; width:100%;">
-                    <span>${data.text}</span>
-                    <span style="
-                        position:absolute;
-                        right:10px;
-                        top:0;
-                        font-size:12px;
-                        color:#999;">
-                        ${department}
-                    </span>
-                </div>
-            `);
-        }
-    });
-
-});
-</script>
 
 <script>
 $('#btnSaveTaskModal').on('click', function () {
@@ -1566,5 +1716,267 @@ $(function () {
   // Initial state check
   updateBulkSelectionState();
 });
+  $(document).on('click', '.js-approved-chip', function () {
+    var val = $(this).attr('data-val');
+    $('.js-approved-chip').removeClass('btn-primary').addClass('btn-white border');
+    $(this).removeClass('btn-white border').addClass('btn-primary');
+    $('#filterApprovedSelect').val(val).trigger('change');
+  });
+
+  // Mobile Multi-User Picker
+  (function () {
+    var $picker = $('#mobileUserPicker');
+    if (!$picker.length) return;
+
+    var $select = $('#handlerSelectDesktop');
+    var $chipsWrap = $('#mobileSelectedHandlers');
+    var $search = $('#mobileHandlerSearch');
+    var $list = $('#mobileHandlerList');
+    var $closeBtn = $('#mobileHandlerCloseList');
+
+    function renderMobileUserChips(shouldFilter) {
+      var selectedIds = [];
+      $chipsWrap.empty();
+      $list.find('.m-user-opt.is-selected').each(function () {
+        var id = String($(this).data('id'));
+        var name = $(this).data('name');
+        selectedIds.push(id);
+        var chip = $('<span class="d-inline-flex align-items-center bg-soft-primary text-primary font-weight-semi-bold rounded-pill" style="font-size: 12px; padding: 4px 10px; gap: 6px;"></span>')
+          .append($('<span></span>').text(name))
+          .append($('<button type="button" class="border-0 bg-transparent text-primary p-0" style="line-height: 1; font-size: 14px; cursor: pointer;">&times;</button>').on('click', function (e) {
+            e.stopPropagation();
+            $list.find('.m-user-opt[data-id="' + id + '"]').removeClass('is-selected').css('background', '').find('.m-user-opt-check').addClass('d-none');
+            renderMobileUserChips(true);
+          }));
+        $chipsWrap.append(chip);
+      });
+      $chipsWrap.toggleClass('d-none', selectedIds.length === 0);
+      $select.val(selectedIds);
+      if (shouldFilter) {
+        $select.trigger('change');
+      }
+    }
+
+    $list.find('.m-user-opt.is-selected').css('background', '#eff6ff');
+    renderMobileUserChips(false);
+
+    $search.on('focus', function () {
+      $list.removeClass('d-none');
+      $closeBtn.removeClass('d-none');
+    });
+
+    function normalizeVi(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .trim();
+    }
+
+    $search.on('input', function () {
+      var qRaw = ($(this).val() || '').toLowerCase().trim();
+      var qNorm = normalizeVi(qRaw);
+      $list.removeClass('d-none');
+      $closeBtn.removeClass('d-none');
+      var visibleCount = 0;
+      $list.find('.m-user-opt').each(function () {
+        var hayRaw = String($(this).data('search') || '').toLowerCase();
+        var hayNorm = normalizeVi(hayRaw);
+        var matched = qRaw === '' || hayRaw.indexOf(qRaw) !== -1 || hayNorm.indexOf(qNorm) !== -1;
+        $(this).toggleClass('m-opt-hidden', !matched);
+        if (matched) visibleCount++;
+      });
+      $list.find('.m-user-empty').remove();
+      if (visibleCount === 0) {
+        $list.append('<div class="m-user-empty text-center text-muted py-3" style="font-size: 12.5px;">Không tìm thấy nhân sự phù hợp</div>');
+      }
+    });
+
+    $list.on('click', '.m-user-opt', function () {
+      var $opt = $(this);
+      var willSelect = !$opt.hasClass('is-selected');
+      $opt.toggleClass('is-selected', willSelect);
+      $opt.css('background', willSelect ? '#eff6ff' : '');
+      $opt.find('.m-user-opt-check').toggleClass('d-none', !willSelect);
+      renderMobileUserChips(true);
+    });
+
+    $closeBtn.on('click', function () {
+      $list.addClass('d-none');
+      $closeBtn.addClass('d-none');
+    });
+
+    $(document).on('click', function (e) {
+      if (!$(e.target).closest('#mobileUserPicker').length) {
+        $list.addClass('d-none');
+        $closeBtn.addClass('d-none');
+      }
+    });
+  })();
+
+  // Ajax Filter cho danh sách (Mobile & Desktop)
+  (function () {
+    var currentAjaxRequest = null;
+    var filterDebounceTimer = null;
+
+    function loadTasksByAjax(targetUrl, options) {
+      options = options || {};
+      if (currentAjaxRequest && currentAjaxRequest.readyState !== 4) {
+        currentAjaxRequest.abort();
+      }
+
+      var $mobileWrap = $('#mobileTaskCardsWrap');
+      var $tableBody = $('#taskTableBody');
+      if ($mobileWrap.length) $mobileWrap.css('opacity', '0.5');
+      if ($tableBody.length) $tableBody.css('opacity', '0.5');
+
+      currentAjaxRequest = $.ajax({
+        url: targetUrl,
+        type: 'GET',
+        dataType: 'html',
+        success: function (html) {
+          var $doc = $('<div>').append($.parseHTML(html));
+          var newMobile = $doc.find('#mobileTaskCardsWrap').html();
+          var newBody = $doc.find('#taskTableBody').html();
+          var newSum = $doc.find('#sumRow').html();
+          var newSumStyle = $doc.find('#sumRow').attr('style') || '';
+
+          if (newMobile !== undefined && $mobileWrap.length) {
+            $mobileWrap.html(newMobile).css('opacity', '1');
+          }
+          if (newBody !== undefined && $tableBody.length) {
+            $tableBody.html(newBody).css('opacity', '1');
+          }
+          if (newSum !== undefined && $('#sumRow').length) {
+            $('#sumRow').html(newSum).attr('style', newSumStyle);
+          }
+
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', targetUrl);
+          }
+
+          // Reset bulk selection state after table reload
+          $('#checkAllTasks').prop('checked', false).prop('indeterminate', false);
+          $('#bulkSelectedCount').text('0');
+          $('#btnBulkApprove, #btnBulkUnapprove, #btnBulkDelete').prop('disabled', true);
+          $('#bulkActionToolbar').addClass('d-none').removeClass('d-flex');
+          $('#btnClearSelection').hide();
+
+          // Sync modal hidden fields with current filter state
+          $('#createTaskForm input[name="redirect_url"]').val(window.location.href);
+          var activeReportId = $doc.find('#filterForm select[name="report_id"]').val() || '';
+          $('#createTaskForm input[name="addreport_id"]').val(activeReportId);
+
+          if (options.isReset) {
+            $('#filterForm select[name="report_id"]').val(activeReportId).trigger('change.select2');
+            $('#mobileReportSelect').val(activeReportId).trigger('change.select2');
+          }
+
+          if (options.closeCollapse && $('#filterCollapse').hasClass('show')) {
+            $('#filterCollapse').collapse('hide');
+          }
+        },
+        error: function (xhr, status) {
+          if (status === 'abort' || (xhr && xhr.statusText === 'abort')) {
+            return;
+          }
+          window.location.href = targetUrl;
+        }
+      });
+    }
+
+    function updateMoreFiltersBadge() {
+      var count = 0;
+      $('#moreFiltersMenu select').each(function () {
+        var v = $(this).val();
+        if (v !== null && v !== undefined && String(v).trim() !== '') {
+          count++;
+        }
+      });
+      var $badge = $('#moreFiltersCount');
+      var $btn = $('#moreFiltersBtn');
+      if (count > 0) {
+        $badge.text(count).removeClass('d-none');
+        $btn.addClass('border-primary text-primary');
+      } else {
+        $badge.text('0').addClass('d-none');
+        $btn.removeClass('border-primary text-primary');
+      }
+    }
+
+    updateMoreFiltersBadge();
+
+    $(document).on('click', '#moreFiltersBtn', function (e) {
+      e.stopPropagation();
+      $('#moreFiltersMenu').toggleClass('is-open');
+    });
+
+    $(document).on('click', function (e) {
+      if (!$(e.target).closest('#moreFiltersDropdown, .select2-container').length) {
+        $('#moreFiltersMenu').removeClass('is-open');
+      }
+    });
+
+    function triggerFilterFromForm(closeCollapse) {
+      var $form = $('#filterForm');
+      var baseUrl = $form.attr('action') || window.location.pathname;
+      var qs = $form.serialize();
+      loadTasksByAjax(baseUrl + (qs ? '?' + qs : ''), { closeCollapse: !!closeCollapse });
+    }
+
+    function scheduleAjaxFilter(delayMs) {
+      clearTimeout(filterDebounceTimer);
+      filterDebounceTimer = setTimeout(function () {
+        triggerFilterFromForm(false);
+      }, delayMs || 120);
+    }
+
+    $(document).on('change', '#filterForm select', function () {
+      var $el = $(this);
+      if ($el.attr('name') === 'report_id') {
+        $('#mobileReportSelect').val($el.val()).trigger('change.select2');
+      }
+      if ($el.attr('id') === 'filterApprovedSelect') {
+        var approvedVal = String($el.val() || '');
+        $('.js-approved-chip').removeClass('btn-primary').addClass('btn-white border');
+        $('.js-approved-chip[data-val="' + approvedVal + '"]').removeClass('btn-white border').addClass('btn-primary');
+      }
+      updateMoreFiltersBadge();
+      scheduleAjaxFilter(120);
+    });
+
+    $(document).on('submit', '#filterForm', function (e) {
+      e.preventDefault();
+      clearTimeout(filterDebounceTimer);
+      triggerFilterFromForm(true);
+    });
+
+    $(document).on('change', '#mobileReportSelect', function () {
+      var reportVal = $(this).val();
+      $('#filterForm select[name="report_id"]').val(reportVal).trigger('change.select2');
+      clearTimeout(filterDebounceTimer);
+      triggerFilterFromForm(false);
+    });
+
+    $(document).on('click', '#btnReset, .js-reset-filter, #mobileRefreshBtn', function (e) {
+      e.preventDefault();
+      clearTimeout(filterDebounceTimer);
+      var resetUrl = $(this).attr('href');
+      // Reset UI controls without firing change events
+      $('#filterForm select').each(function () {
+        $(this).val(null).trigger('change.select2');
+      });
+      $('#mobileReportSelect').val('').trigger('change.select2');
+      $('.js-approved-chip').removeClass('btn-primary').addClass('btn-white border');
+      $('.js-approved-chip[data-val=""]').removeClass('btn-white border').addClass('btn-primary');
+      $('#mobileHandlerList .m-user-opt').removeClass('is-selected').css('background', '').find('.m-user-opt-check').addClass('d-none');
+      $('#mobileSelectedHandlers').empty().addClass('d-none');
+      $('#mobileHandlerSearch').val('');
+      $('#moreFiltersMenu').removeClass('is-open');
+      updateMoreFiltersBadge();
+      loadTasksByAjax(resetUrl, { isReset: true, closeCollapse: true });
+    });
+  })();
 </script>
 @endsection
