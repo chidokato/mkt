@@ -182,6 +182,84 @@ body.account-builder-open .account-builder-sidebar{
 }
 
 @media (max-width: 767.98px){
+  html, body{
+    overflow-x: hidden;
+  }
+
+  .main{
+    min-width: 0;
+  }
+
+  #header .navbar-nav-wrap{
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+
+  #header .navbar-brand-wrapper{
+    min-width: 0;
+    width: auto;
+    margin-right: 0.25rem;
+  }
+
+  #header .navbar-brand-logo{
+    max-width: 115px;
+    max-height: 28px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  #header .navbar-nav-wrap-content-left,
+  #header .navbar-nav-wrap-content-right{
+    min-width: 0;
+  }
+
+  .view-balance{
+    font-size: 0.85rem;
+    padding: 2px 10px;
+    white-space: nowrap;
+  }
+
+  .admin-shortcut-btn{
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .admin-shortcut-btn i{
+    font-size: 13px !important;
+  }
+
+  .row-alert{
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .row-alert .price{
+    font-size: 1.15rem;
+  }
+
+  .bankinfo{
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .bankinfo .maqr{
+    width: 100%;
+    max-width: 250px;
+  }
+
+  .bankname .form-group{
+    flex-wrap: wrap;
+  }
+
+  .bankname .form-group label{
+    width: 100%;
+    margin-bottom: 0.25rem;
+  }
+
   .account-builder-sidebar{
     width: min(360px, 100vw);
   }
@@ -191,5 +269,17 @@ body.account-builder-open .account-builder-sidebar{
     bottom: 16px;
     padding: 10px 14px;
     font-size: 13px;
+  }
+}
+
+@media (max-width: 575.98px){
+  #header.navbar-container{
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .content.container-fluid{
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
   }
 }

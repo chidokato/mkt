@@ -67,6 +67,35 @@
   .table-responsive::-webkit-scrollbar-thumb:hover {
     background: #aab2bd;
   }
+  .min-w-0 {
+    min-width: 0;
+  }
+  @media (max-width: 575.98px) {
+    .page-header-title {
+      font-size: 1.08rem !important;
+    }
+    .card-header {
+      padding: 0.6rem 0.75rem !important;
+    }
+    .card-table th,
+    .card-table td {
+      padding: 0.45rem 0.55rem !important;
+      font-size: 0.78rem;
+    }
+    .kpi-card .card-body {
+      padding: 0.65rem 0.85rem !important;
+    }
+    .kpi-number {
+      font-size: 1.15rem !important;
+    }
+    .kpi-label {
+      white-space: normal !important;
+      line-height: 1.3;
+    }
+    .monthly-chart-wrap {
+      height: 220px !important;
+    }
+  }
 </style>
 <?php $__env->stopSection(); ?>
 
@@ -86,9 +115,9 @@
 
         </p>
       </div>
-      <div class="col-sm-auto">
-        <form method="GET" action="<?php echo e(route('account.dashboard.main')); ?>" class="d-flex align-items-center">
-          <div class="input-group input-group-sm">
+      <div class="col-sm-auto mt-2 mt-sm-0">
+        <form method="GET" action="<?php echo e(route('account.dashboard.main')); ?>" class="d-flex align-items-center w-100">
+          <div class="input-group input-group-sm w-100">
             <div class="input-group-prepend">
               <span class="input-group-text bg-white py-1 px-2"><i class="tio-calendar-month text-muted"></i></span>
             </div>
@@ -116,8 +145,8 @@
           <div class="avatar avatar-sm avatar-soft-primary avatar-circle mr-3 flex-shrink-0" style="width: 38px; height: 38px;">
             <i class="tio-wallet-outlined" style="font-size: 1.15rem;"></i>
           </div>
-          <div class="flex-grow-1 overflow-hidden">
-            <span class="d-block text-uppercase text-muted font-weight-bold letter-spacing-1 text-truncate mb-1" style="font-size: 11px;" title="<?php echo e($selectedMonth === null ? 'Tổng chi phí thực tế từ tháng 1 đến tháng ' . count($monthOptions) . '/' . $statisticalYear : 'Tổng chi phí thực tế tháng ' . $selectedMonth . '/' . $statisticalYear); ?>">
+          <div class="flex-grow-1 min-w-0 overflow-hidden">
+            <span class="d-block text-uppercase text-muted font-weight-bold letter-spacing-1 text-truncate kpi-label mb-1" style="font-size: 11px;" title="<?php echo e($selectedMonth === null ? 'Tổng chi phí thực tế từ tháng 1 đến tháng ' . count($monthOptions) . '/' . $statisticalYear : 'Tổng chi phí thực tế tháng ' . $selectedMonth . '/' . $statisticalYear); ?>">
               <?php echo e($selectedMonth === null ? 'Tổng chi phí thực tế (Tháng 1 - ' . count($monthOptions) . '/' . $statisticalYear . ')' : 'Tổng chi phí thực tế (Tháng ' . $selectedMonth . '/' . $statisticalYear . ')'); ?>
 
             </span>
@@ -140,8 +169,8 @@
           <div class="avatar avatar-sm avatar-soft-danger avatar-circle mr-3 flex-shrink-0" style="width: 38px; height: 38px;">
             <i class="tio-trending-up" style="font-size: 1.15rem;"></i>
           </div>
-          <div class="flex-grow-1 overflow-hidden">
-            <span class="d-block text-uppercase text-muted font-weight-bold letter-spacing-1 text-truncate mb-1" style="font-size: 11px;" title="<?php echo e($selectedMonth === null ? 'Tổng bù thêm từ tháng 1 đến tháng ' . count($monthOptions) . '/' . $statisticalYear : 'Tổng bù thêm tháng ' . $selectedMonth . '/' . $statisticalYear); ?>">
+          <div class="flex-grow-1 min-w-0 overflow-hidden">
+            <span class="d-block text-uppercase text-muted font-weight-bold letter-spacing-1 text-truncate kpi-label mb-1" style="font-size: 11px;" title="<?php echo e($selectedMonth === null ? 'Tổng bù thêm từ tháng 1 đến tháng ' . count($monthOptions) . '/' . $statisticalYear : 'Tổng bù thêm tháng ' . $selectedMonth . '/' . $statisticalYear); ?>">
               <?php echo e($selectedMonth === null ? 'Tổng bù thêm (Tháng 1 - ' . count($monthOptions) . '/' . $statisticalYear . ')' : 'Tổng bù thêm (Tháng ' . $selectedMonth . '/' . $statisticalYear . ')'); ?>
 
             </span>
@@ -164,8 +193,8 @@
           <div class="avatar avatar-sm avatar-soft-success avatar-circle mr-3 flex-shrink-0" style="width: 38px; height: 38px;">
             <i class="tio-undo" style="font-size: 1.15rem;"></i>
           </div>
-          <div class="flex-grow-1 overflow-hidden">
-            <span class="d-block text-uppercase text-muted font-weight-bold letter-spacing-1 text-truncate mb-1" style="font-size: 11px;" title="<?php echo e($selectedMonth === null ? 'Tổng hoàn lại từ tháng 1 đến tháng ' . count($monthOptions) . '/' . $statisticalYear : 'Tổng hoàn lại tháng ' . $selectedMonth . '/' . $statisticalYear); ?>">
+          <div class="flex-grow-1 min-w-0 overflow-hidden">
+            <span class="d-block text-uppercase text-muted font-weight-bold letter-spacing-1 text-truncate kpi-label mb-1" style="font-size: 11px;" title="<?php echo e($selectedMonth === null ? 'Tổng hoàn lại từ tháng 1 đến tháng ' . count($monthOptions) . '/' . $statisticalYear : 'Tổng hoàn lại tháng ' . $selectedMonth . '/' . $statisticalYear); ?>">
               <?php echo e($selectedMonth === null ? 'Tổng hoàn lại (Tháng 1 - ' . count($monthOptions) . '/' . $statisticalYear . ')' : 'Tổng hoàn lại (Tháng ' . $selectedMonth . '/' . $statisticalYear . ')'); ?>
 
             </span>
@@ -188,10 +217,10 @@
     <div class="col-xl-8 col-lg-7 mb-3 mb-lg-0">
       <div class="card h-100">
         <div class="card-header py-2 px-3">
-          <div class="row align-items-center flex-grow-1">
-            <div class="col">
+          <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between flex-grow-1" style="gap: 0.5rem;">
+            <div class="min-w-0">
               <div class="d-flex align-items-center">
-                <i class="tio-chart-bar-4 text-primary mr-2"></i>
+                <i class="tio-chart-bar-4 text-primary mr-2 flex-shrink-0"></i>
                 <h5 class="card-header-title mb-0" style="font-size: 0.95rem;">Biểu đồ chi phí các tháng năm <?php echo e($statisticalYear); ?></h5>
               </div>
               <small class="text-muted d-block" style="font-size: 11px;">
@@ -202,7 +231,7 @@
                 <?php endif; ?>
               </small>
             </div>
-            <div class="col-auto">
+            <div class="flex-shrink-0">
               <div class="d-flex align-items-center font-size-xs bg-light py-1 px-2 rounded-pill">
                 <span class="d-inline-block rounded-circle mr-1" style="width: 8px; height: 8px; background-color: #377dff;"></span>
                 <span class="mr-2 font-weight-semi-bold" style="font-size: 11px;">Công ty chi</span>
@@ -213,7 +242,7 @@
           </div>
         </div>
         <div class="card-body p-2 d-flex align-items-center">
-          <div class="w-100" style="position: relative; height: 260px;">
+          <div class="w-100 monthly-chart-wrap" style="position: relative; height: 260px;">
             <canvas id="monthlyExpenseChart"></canvas>
           </div>
         </div>
@@ -227,11 +256,11 @@
       ?>
       <div class="card h-100">
         <div class="card-header py-2 px-3">
-          <div class="d-flex justify-content-between align-items-center flex-grow-1">
+          <div class="d-flex flex-wrap justify-content-between align-items-center flex-grow-1" style="gap: 0.35rem;">
             <h5 class="card-header-title mb-0 d-flex align-items-center" style="font-size: 0.95rem;">
               <i class="tio-chart-pie-1 text-primary mr-2"></i> Chi phí công ty
             </h5>
-            <h5 class="text-right mb-0 font-weight-bold" style="font-size: 0.95rem;">
+            <h5 class="text-right mb-0 font-weight-bold text-nowrap" style="font-size: 0.95rem;">
               <?php echo e(number_format((float) ($companyTotalActualCosts ?? 0), 0, ',', '.')); ?>
 
             </h5>
@@ -266,8 +295,8 @@
                     <span class="d-inline-block rounded-circle mr-2" style="width: 9px; height: 9px; background-color: <?php echo e($color); ?>; vertical-align: middle;"></span>
                     <span class="font-weight-semi-bold"><?php echo e($row->company_name); ?></span>
                   </td>
-                  <td class="text-right"><?php echo e(number_format((float) $row->total_actual_costs, 0, ',', '.')); ?></td>
-                  <td class="text-right text-muted font-weight-bold"><?php echo e(number_format($ratio, 1, ',', '.')); ?>%</td>
+                  <td class="text-right text-nowrap"><?php echo e(number_format((float) $row->total_actual_costs, 0, ',', '.')); ?></td>
+                  <td class="text-right text-muted font-weight-bold text-nowrap"><?php echo e(number_format($ratio, 1, ',', '.')); ?>%</td>
                 </tr>
               <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                 <tr>
@@ -287,11 +316,11 @@
     <div class="col-xl-4 col-md-6 mb-3">
       <div class="card h-100">
         <div class="card-header py-2 px-3">
-          <div class="d-flex justify-content-between align-items-center flex-grow-1">
+          <div class="d-flex flex-wrap justify-content-between align-items-center flex-grow-1" style="gap: 0.35rem;">
             <h5 class="card-header-title mb-0 d-flex align-items-center" style="font-size: 0.95rem;">
               <i class="tio-city text-primary mr-2"></i> Chi phí theo dự án
             </h5>
-            <h5 class="text-right mb-0 font-weight-bold" style="font-size: 0.95rem;">
+            <h5 class="text-right mb-0 font-weight-bold text-nowrap" style="font-size: 0.95rem;">
               <?php echo e(number_format((float) ($projectTotalActualCosts ?? 0), 0, ',', '.')); ?>
 
             </h5>
@@ -315,8 +344,8 @@
                   <td>
                     <span class="font-weight-semi-bold"><?php echo e($row->post_name); ?></span>
                   </td>
-                  <td class="text-right"><?php echo e(number_format((float) $row->total_actual_costs, 0, ',', '.')); ?></td>
-                  <td class="text-right text-muted font-weight-bold"><?php echo e(number_format($ratio, 1, ',', '.')); ?>%</td>
+                  <td class="text-right text-nowrap"><?php echo e(number_format((float) $row->total_actual_costs, 0, ',', '.')); ?></td>
+                  <td class="text-right text-muted font-weight-bold text-nowrap"><?php echo e(number_format($ratio, 1, ',', '.')); ?>%</td>
                 </tr>
               <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                 <tr>
@@ -333,11 +362,11 @@
     <div class="col-xl-4 col-md-6 mb-3">
       <div class="card h-100">
         <div class="card-header py-2 px-3">
-          <div class="d-flex justify-content-between align-items-center flex-grow-1">
+          <div class="d-flex flex-wrap justify-content-between align-items-center flex-grow-1" style="gap: 0.35rem;">
             <h5 class="card-header-title mb-0 d-flex align-items-center" style="font-size: 0.95rem;">
               <i class="tio-group-equal text-primary mr-2"></i> Chi phí theo nhóm/phòng
             </h5>
-            <h5 class="text-right mb-0 font-weight-bold" style="font-size: 0.95rem;">
+            <h5 class="text-right mb-0 font-weight-bold text-nowrap" style="font-size: 0.95rem;">
               <?php echo e(number_format((float) ($departmentTotalActualCosts ?? 0), 0, ',', '.')); ?>
 
             </h5>
@@ -364,8 +393,8 @@
                       <small class="text-muted d-block font-size-xs">/ <?php echo e($row->parent_department_name); ?></small>
                     <?php endif; ?>
                   </td>
-                  <td class="text-right"><?php echo e(number_format((float) $row->total_actual_costs, 0, ',', '.')); ?></td>
-                  <td class="text-right text-muted font-weight-bold"><?php echo e(number_format($ratio, 1, ',', '.')); ?>%</td>
+                  <td class="text-right text-nowrap"><?php echo e(number_format((float) $row->total_actual_costs, 0, ',', '.')); ?></td>
+                  <td class="text-right text-muted font-weight-bold text-nowrap"><?php echo e(number_format($ratio, 1, ',', '.')); ?>%</td>
                 </tr>
               <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                 <tr>
@@ -382,11 +411,11 @@
     <div class="col-xl-4 col-md-12 mb-3">
       <div class="card h-100">
         <div class="card-header py-2 px-3">
-          <div class="d-flex justify-content-between align-items-center flex-grow-1">
+          <div class="d-flex flex-wrap justify-content-between align-items-center flex-grow-1" style="gap: 0.4rem;">
             <h5 class="card-header-title mb-0 d-flex align-items-center" style="font-size: 0.95rem;">
               <i class="tio-home-vs text-primary mr-2"></i> Chi phí theo sàn / chi nhánh
             </h5>
-            <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center ml-auto">
               <div class="btn-group mr-2" id="floorChartTypeToggle" role="group" aria-label="Kiểu biểu đồ">
                 <button type="button" class="btn btn-xs btn-primary active py-0 px-2" data-chart-type="horizontalBar" title="Biểu đồ cột" style="font-size: 11px;">
                   <i class="tio-chart-bar-4 mr-1"></i> Cột
@@ -395,7 +424,7 @@
                   <i class="tio-chart-donut mr-1"></i> Tròn
                 </button>
               </div>
-              <h5 class="text-right mb-0 font-weight-bold" style="font-size: 0.95rem;">
+              <h5 class="text-right mb-0 font-weight-bold text-nowrap" style="font-size: 0.95rem;">
                 <?php echo e(number_format((float) ($floorTotalActualCosts ?? 0), 0, ',', '.')); ?>
 
               </h5>
@@ -431,8 +460,8 @@
                     <span class="d-inline-block rounded-circle mr-2" style="width: 9px; height: 9px; background-color: <?php echo e($color); ?>; vertical-align: middle;"></span>
                     <span class="font-weight-semi-bold"><?php echo e($row->floor_name); ?></span>
                   </td>
-                  <td class="text-right"><?php echo e(number_format((float) $row->total_actual_costs, 0, ',', '.')); ?></td>
-                  <td class="text-right text-muted font-weight-bold"><?php echo e(number_format($ratio, 1, ',', '.')); ?>%</td>
+                  <td class="text-right text-nowrap"><?php echo e(number_format((float) $row->total_actual_costs, 0, ',', '.')); ?></td>
+                  <td class="text-right text-muted font-weight-bold text-nowrap"><?php echo e(number_format($ratio, 1, ',', '.')); ?>%</td>
                 </tr>
               <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                 <tr>

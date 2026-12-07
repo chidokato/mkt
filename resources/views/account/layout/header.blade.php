@@ -11,7 +11,7 @@
 
     <div class="navbar-nav-wrap-content-left">
       <!-- Navbar Vertical Toggle -->
-      <button type="button" class="js-navbar-vertical-aside-toggle-invoker close mr-3">
+      <button type="button" class="js-navbar-vertical-aside-toggle-invoker close mr-2 mr-sm-3">
         <i class="tio-first-page navbar-vertical-aside-toggle-short-align" data-toggle="tooltip" data-placement="right" title="Collapse"></i>
         <i class="tio-last-page navbar-vertical-aside-toggle-full-align" data-template='<div class="tooltip d-none d-sm-block" role="tooltip"><div class="arrow"></div><div class="tooltip-inner"></div></div>' data-toggle="tooltip" data-placement="right" title="Expand"></i>
       </button>
@@ -22,7 +22,7 @@
     <div class="navbar-nav-wrap-content-right">
       <!-- Navbar -->
       <ul class="navbar-nav align-items-center flex-row">
-        <li class="mr-3">
+        <li class="mr-2 mr-sm-3">
         <div class="view-balance">
           <span id="menuBalance">{{ number_format(Auth::user()->wallet?->balance ?? 0, 0, ',', '.') }}</span>đ
           <!-- <span id="menuHeld">{{ number_format(Auth::user()->wallet?->held_balance ?? 0, 0, ',', '.') }}</span> đ -->
@@ -32,7 +32,7 @@
 
         @if(auth()->check() && (int) (auth()->user()->permission ?? 6) <= 2)
         <li class="nav-item mr-2">
-          <a class="btn btn-icon rounded-circle d-inline-flex align-items-center justify-content-center"
+          <a class="btn btn-icon rounded-circle d-inline-flex align-items-center justify-content-center admin-shortcut-btn"
              href="{{ route('account.users.index') }}"
              data-toggle="tooltip"
              data-placement="bottom"

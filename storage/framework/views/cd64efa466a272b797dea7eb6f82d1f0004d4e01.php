@@ -22,7 +22,7 @@
 <!-- CSS Front Template -->
 <link rel="stylesheet" href="account/css/theme.min.css?v=1.0">
 
-<link rel="stylesheet" href="account/css/custom2.css">
+<link rel="stylesheet" href="account/css/custom2.css?v=1.1">
 <link rel="stylesheet" href="admin_asset/fontawesome-free/css/all.min.css">
 
 <?php echo $__env->yieldContent('css'); ?>
@@ -37,7 +37,7 @@
 
 <main id="content" role="main" class="main pointer-event bg-light">
 <?php if(session()->has('impersonator_id') && Auth::check()): ?>
-<div class="alert alert-warning d-flex align-items-center justify-content-between mb-0 rounded-0" role="alert" style="border-left: 4px solid #f59e0b;">
+<div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between mb-0 rounded-0" role="alert" style="border-left: 4px solid #f59e0b; gap: 0.5rem;">
   <div>
     <i class="tio-user-outlined mr-1"></i>
     <strong>Chế độ đăng nhập danh nghĩa:</strong>
@@ -49,7 +49,7 @@
     - <?php echo e(Auth::user()->email); ?>
 
   </div>
-  <form method="POST" action="<?php echo e(route('impersonate.leave')); ?>" class="mb-0 ml-3">
+  <form method="POST" action="<?php echo e(route('impersonate.leave')); ?>" class="mb-0 ml-sm-3">
     <?php echo csrf_field(); ?>
     <button type="submit" class="btn btn-sm btn-dark">
       <i class="tio-sign-out mr-1"></i> Quay lại SuperAdmin
