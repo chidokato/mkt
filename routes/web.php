@@ -118,6 +118,7 @@ Route::middleware(['user'])->group(function () {
 
     // Expense management
     Route::get('actualcosts', [ExpenseController::class, 'actualcosts'])->name('tasks.actualcosts');
+    Route::get('actualcosts/export', [ExpenseController::class, 'exportActualCosts'])->name('tasks.actualcosts.export');
     Route::get('ns-debt', [ExpenseController::class, 'nsDebt'])->name('tasks.nsDebt');
     Route::post('tasks/bulk-import-actual-costs', [ExpenseController::class, 'bulkImportActualCosts'])->name('tasks.bulkImportActualCosts');
     Route::post('tasks/{task}/actual-costs', [ExpenseController::class, 'ajaxUpdateActualCosts'])->name('tasks.ajaxUpdateActualCosts');

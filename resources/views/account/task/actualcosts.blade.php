@@ -426,7 +426,7 @@
         <h1 class="page-header-title">{{ $pageTitle ?? 'Danh sách link đăng ký MKT' }}</h1>
       </div>
       <div class="col-sm-auto d-none d-sm-block">
-        <button type="button" class="btn btn-success js-export-excel" data-table="#taskTable" data-filename="{{ $excelFilename ?? 'tasks_'.date('Ymd_His').'.xlsx' }}"> Xuất Excel</button>
+        <button type="button" class="btn btn-success" id="btnExportActualCosts" data-export-url="{{ route('tasks.actualcosts.export') }}">Xuất Excel</button>
       </div>
       <div class="col-sm-auto d-none d-sm-block">
         @if($rank === 1)
@@ -734,10 +734,10 @@
         <td colspan="{{ $rank === 1 ? 7 : 6 }}"></td>
         <td class="text-right money" id="sumTotalText">{{ number_format($sumTotal, 0, ',', '.') }}</td>
         <td class="text-right money" id="sumPaidText">{{ number_format($sumPaid, 0, ',', '.') }}</td>
-        <td class="text-center money" id="">{{ number_format($sum_expected, 0, ',', '.') }}</td>
-        <td class="money" id="">{{ number_format($sum_actual_costs, 0, ',', '.') }}</td>
-        <td class="text-right money" id="">{{ number_format($sum_refund_money, 0, ',', '.') }}</td>
-        <td class="text-right money" id="">{{ number_format($sum_extra_money, 0, ',', '.') }}</td>
+        <td class="text-center money" id="sumExpectedText">{{ number_format($sum_expected, 0, ',', '.') }}</td>
+        <td class="money" id="sumActualCostsText">{{ number_format($sum_actual_costs, 0, ',', '.') }}</td>
+        <td class="text-right money" id="sumRefundMoneyText">{{ number_format($sum_refund_money, 0, ',', '.') }}</td>
+        <td class="text-right money" id="sumExtraMoneyText">{{ number_format($sum_extra_money, 0, ',', '.') }}</td>
         <td colspan="4"></td>
       </tr>
     </thead>
@@ -750,6 +750,25 @@
   </table>
   </div>
 </div>
+
+@if($tasks instanceof \Illuminate\Pagination\AbstractPaginator)
+<div class="card-footer d-flex flex-wrap justify-content-between align-items-center" style="gap: 10px;">
+  <div class="d-flex align-items-center" style="gap: 8px;">
+    <span class="text-muted small">Hiển thị</span>
+    <select id="perPageSelect" class="custom-select custom-select-sm" style="width: auto;">
+      @foreach([25, 50, 100, 200] as $optPerPage)
+        <option value="{{ $optPerPage }}" {{ (int)($perPage ?? 50) === $optPerPage ? 'selected' : '' }}>{{ $optPerPage }} dòng</option>
+      @endforeach
+    </select>
+    <span class="text-muted small" id="paginationTotalText">
+      (Tổng {{ number_format($tasks->total(), 0, ',', '.') }} mục)
+    </span>
+  </div>
+  <div id="taskPaginationWrap">
+    @include('account.task.partials._pagination', ['tasks' => $tasks])
+  </div>
+</div>
+@endif
 
   </div>
 </div>
@@ -1820,6 +1839,12 @@ $(function () {
     var currentAjaxRequest = null;
     var filterDebounceTimer = null;
 
+    function buildAjaxPartialUrl(url) {
+      var u = new URL(url, window.location.origin);
+      u.searchParams.set('partial', '1');
+      return u.toString();
+    }
+
     function loadTasksByAjax(targetUrl, options) {
       options = options || {};
       if (currentAjaxRequest && currentAjaxRequest.readyState !== 4) {
@@ -1832,24 +1857,36 @@ $(function () {
       if ($tableBody.length) $tableBody.css('opacity', '0.5');
 
       currentAjaxRequest = $.ajax({
-        url: targetUrl,
+        url: buildAjaxPartialUrl(targetUrl),
         type: 'GET',
-        dataType: 'html',
-        success: function (html) {
-          var $doc = $('<div>').append($.parseHTML(html));
-          var newMobile = $doc.find('#mobileTaskCardsWrap').html();
-          var newBody = $doc.find('#taskTableBody').html();
-          var newSum = $doc.find('#sumRow').html();
-          var newSumStyle = $doc.find('#sumRow').attr('style') || '';
+        dataType: 'json',
+        success: function (res) {
+          if (!res || !res.ok) {
+            window.location.href = targetUrl;
+            return;
+          }
 
-          if (newMobile !== undefined && $mobileWrap.length) {
-            $mobileWrap.html(newMobile).css('opacity', '1');
+          if (res.mobile_html !== undefined && $mobileWrap.length) {
+            $mobileWrap.html(res.mobile_html).css('opacity', '1');
           }
-          if (newBody !== undefined && $tableBody.length) {
-            $tableBody.html(newBody).css('opacity', '1');
+          if (res.tbody_html !== undefined && $tableBody.length) {
+            $tableBody.html(res.tbody_html).css('opacity', '1');
           }
-          if (newSum !== undefined && $('#sumRow').length) {
-            $('#sumRow').html(newSum).attr('style', newSumStyle);
+          if (res.pagination_html !== undefined && $('#taskPaginationWrap').length) {
+            $('#taskPaginationWrap').html(res.pagination_html);
+          }
+          if (res.total_rows !== undefined && $('#paginationTotalText').length) {
+            $('#paginationTotalText').text('(Tổng ' + Number(res.total_rows).toLocaleString('vi-VN') + ' mục)');
+          }
+
+          if ($('#sumRow').length && res.sums) {
+            $('#sumTotalText').text(res.sums.sum_total || '0');
+            $('#sumPaidText').text(res.sums.sum_paid || '0');
+            $('#sumExpectedText').text(res.sums.sum_expected || '0');
+            $('#sumActualCostsText').text(res.sums.sum_actual_costs || '0');
+            $('#sumRefundMoneyText').text(res.sums.sum_refund_money || '0');
+            $('#sumExtraMoneyText').text(res.sums.sum_extra_money || '0');
+            $('#sumRow').css('display', res.has_rows ? '' : 'none');
           }
 
           if (window.history && window.history.replaceState) {
@@ -1865,12 +1902,19 @@ $(function () {
 
           // Sync modal hidden fields with current filter state
           $('#createTaskForm input[name="redirect_url"]').val(window.location.href);
-          var activeReportId = $doc.find('#filterForm select[name="report_id"]').val() || '';
+          var activeReportId = res.active_report_id !== undefined ? res.active_report_id : ($('#filterForm select[name="report_id"]').val() || '');
           $('#createTaskForm input[name="addreport_id"]').val(activeReportId);
 
           if (options.isReset) {
             $('#filterForm select[name="report_id"]').val(activeReportId).trigger('change.select2');
             $('#mobileReportSelect').val(activeReportId).trigger('change.select2');
+          }
+
+          if (options.scrollToTop) {
+            var $card = $('#taskTable').closest('.card');
+            if ($card.length) {
+              $('html, body').animate({ scrollTop: Math.max(0, $card.offset().top - 70) }, 180);
+            }
           }
 
           if (options.closeCollapse && $('#filterCollapse').hasClass('show')) {
@@ -1922,8 +1966,31 @@ $(function () {
       var $form = $('#filterForm');
       var baseUrl = $form.attr('action') || window.location.pathname;
       var qs = $form.serialize();
+      var perPage = $('#perPageSelect').val();
+      if (perPage) {
+        qs += (qs ? '&' : '') + 'per_page=' + encodeURIComponent(perPage);
+      }
       loadTasksByAjax(baseUrl + (qs ? '?' + qs : ''), { closeCollapse: !!closeCollapse });
     }
+
+    $(document).on('change', '#perPageSelect', function () {
+      clearTimeout(filterDebounceTimer);
+      triggerFilterFromForm(false);
+    });
+
+    $(document).on('click', '#taskPaginationWrap a.page-link', function (e) {
+      var href = $(this).attr('href');
+      if (!href || href === '#') return;
+      e.preventDefault();
+      loadTasksByAjax(href, { scrollToTop: true });
+    });
+
+    $(document).on('click', '#btnExportActualCosts', function () {
+      var exportBase = $(this).data('export-url');
+      if (!exportBase) return;
+      var qs = $('#filterForm').serialize();
+      window.location.href = exportBase + (qs ? '?' + qs : '');
+    });
 
     function scheduleAjaxFilter(delayMs) {
       clearTimeout(filterDebounceTimer);

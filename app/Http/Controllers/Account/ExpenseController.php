@@ -20,6 +20,8 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Schema;
 
 use App\Services\TaskFinanceService;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class ExpenseController extends Controller
 {
@@ -69,48 +71,35 @@ class ExpenseController extends Controller
     }
 
 
-    public function actualcosts(Request $request)
+    private function buildActualCostsQuery(Request $request, $departments, ?int $selectedReportId)
     {
-        $user = auth()->user();
-        $maxReportId = Report::max('id'); // có thể null nếu chưa có report
-        $selectedReportId = $request->has('report_id')
-            ? ($request->filled('report_id') ? (int)$request->report_id : null)
-            : (int)$maxReportId;
-        // Load departments 1 lần để build options + lọc đệ quy
-        $departments = Department::select('id', 'parent', 'name')
-            ->orderBy('name')
-            ->get();
-
-        // selected department: ưu tiên request, không có thì lấy department_id của user
-        $selectedDeptId = $request->filled('department_id')
-            ? (int) $request->department_id
-            : null; // hoặc 0
-
         $q = Task::query()
-            ->with(['handler', 'department', 'Post', 'channel'])
+            ->with([
+                'handler:id,yourname,employee_code',
+                'department:id,name',
+                'Post:id,name',
+                'channel:id,name',
+                'Report:id,name',
+            ])
             ->orderBy('department_lv1')   // ưu tiên 1
             ->orderBy('department_lv2')   // ưu tiên 1
-            ->orderBy('department_id')       // ưu tiên 2
-            ->orderBy('user')          // ưu tiên 3 (hoặc user_id)
-            ->orderBy('post_id')       // ưu tiên 2
-            ->orderByDesc('id');             // phụ: cho ổn định
+            ->orderBy('department_id')    // ưu tiên 2
+            ->orderBy('user')             // ưu tiên 3 (hoặc user_id)
+            ->orderBy('post_id')          // ưu tiên 2
+            ->orderByDesc('id');          // phụ: cho ổn định
 
         // Tìm theo mã NV / tên NV
         if ($request->filled('handler_ids')) {
             $handlerIds = array_values(array_filter(array_map('intval', (array)$request->handler_ids)));
             if (!empty($handlerIds)) {
-                $q->whereIn('user', $handlerIds); // nếu cột là user_id thì đổi thành user_id
+                $q->whereIn('user', $handlerIds);
             }
         }
-
 
         // Lọc phòng/nhóm (đệ quy: gồm cả con cháu)
         if ($request->filled('department_id')) {
             $deptId = (int) $request->department_id;
-
-            // lấy danh sách id con cháu + chính nó
             $deptIds = TreeHelper::descendantIds($departments, $deptId, true);
-
             $q->whereIn('department_id', $deptIds);
         }
 
@@ -118,9 +107,7 @@ class ExpenseController extends Controller
         if (!empty($selectedReportId)) {
             $q->where('report_id', $selectedReportId);
         }
-        // if ($request->filled('report_id')) {
-        //     $q->where('report_id', (int)$request->report_id);
-        // }
+
         // duyệt ?
         if ($request->filled('approved')) {
             $q->where('approved', $request->approved);
@@ -135,7 +122,7 @@ class ExpenseController extends Controller
         }
         // kênh
         if ($request->channel_id) {
-            $channelIds = Channel::getChildIds($request->channel_id); // lấy tất cả con
+            $channelIds = Channel::getChildIds($request->channel_id);
             $q->whereIn('channel_id', $channelIds);
         }
         // dự án
@@ -151,48 +138,104 @@ class ExpenseController extends Controller
                 : $q->where('refund_money', '>', 0);
         }
 
+        return $q;
+    }
 
-        $tasks = $q->get();
+    private function calculateActualCostsTotals($query): array
+    {
+        $row = (clone $query)
+            ->reorder()
+            ->selectRaw('
+                COALESCE(SUM(COALESCE(expected_costs, 0) * COALESCE(days, 0)), 0) as sum_total,
+                COALESCE(SUM(COALESCE(actual_costs, 0)), 0) as sum_actual,
+                COALESCE(SUM((COALESCE(expected_costs, 0) * COALESCE(days, 0)) * (1 - COALESCE(rate, 0) / 100)), 0) as sum_paid,
+                COALESCE(SUM(COALESCE(price_expected, 0)), 0) as sum_expected,
+                COALESCE(SUM(COALESCE(refund_money, 0)), 0) as sum_refund_money,
+                COALESCE(SUM(COALESCE(extra_money, 0)), 0) as sum_extra_money
+            ')
+            ->first();
 
-        // Tổng theo trang hiện tại
-        $sumTotal = $tasks->sum(function ($t) {
-            return (float)($t->expected_costs ?? 0) * (float)($t->days ?? 0);
-        });
+        return [
+            'sumTotal'         => (float) ($row->sum_total ?? 0),
+            'sumActual'        => (float) ($row->sum_actual ?? 0),
+            'sumPaid'          => (float) ($row->sum_paid ?? 0),
+            'sum_expected'     => (float) ($row->sum_expected ?? 0),
+            'sum_actual_costs' => (float) ($row->sum_actual ?? 0),
+            'sum_refund_money' => (float) ($row->sum_refund_money ?? 0),
+            'sum_extra_money'  => (float) ($row->sum_extra_money ?? 0),
+        ];
+    }
 
-        $sumActual = $tasks->sum(function ($t) {
-            return (float)($t->actual_costs ?? 0);
-        });
+    public function actualcosts(Request $request)
+    {
+        $maxReportId = Report::max('id'); // có thể null nếu chưa có report
+        $selectedReportId = $request->has('report_id')
+            ? ($request->filled('report_id') ? (int)$request->report_id : null)
+            : ($maxReportId ? (int)$maxReportId : null);
 
-        $sumPaid = $tasks->sum(function ($t) {
-            $total = (float)($t->expected_costs ?? 0) * (float)($t->days ?? 0);
-            $rate  = (float)($t->rate ?? 0);
-            return $total * (1 - $rate/100);
-        });
+        // Load departments 1 lần để build options + lọc đệ quy
+        $departments = Department::select('id', 'parent', 'name')
+            ->orderBy('name')
+            ->get();
 
-        $sum_expected = $tasks->sum(function ($t) {
-            return (float)($t->price_expected ?? 0);
-        });
-        $sum_actual_costs = $tasks->sum(function ($t) {
-            return (float)($t->actual_costs ?? 0);
-        });
-        $sum_refund_money = $tasks->sum(function ($t) {
-            return (float)($t->refund_money ?? 0);
-        });
-        $sum_extra_money = $tasks->sum(function ($t) {
-            return (float)($t->extra_money ?? 0);
-        });
+        // selected department
+        $selectedDeptId = $request->filled('department_id')
+            ? (int) $request->department_id
+            : null;
 
-        // Render filter options
-        $reports = Report::orderByDesc('id')->get();
-        $users = User::get();
-        $posts = Post::where('sort_by', 'Product')->get();
-        $channels = Channel::all();
-        $channelsOptions = TreeHelper::buildOptions($channels,0,'',$request->channel_id);
+        $q = $this->buildActualCostsQuery($request, $departments, $selectedReportId);
 
-        // selected option ưu tiên request('department_id') nếu có, fallback user dept
-        // $selectedForOptions = $request->filled('department_id')
-        //     ? (int)$request->department_id
-        //     : (int)($user->department_id ?? 0);
+        // Tính tổng toàn bộ kết quả lọc bằng SQL trước khi phân trang
+        $totals = $this->calculateActualCostsTotals($q);
+        $sumTotal         = $totals['sumTotal'];
+        $sumActual        = $totals['sumActual'];
+        $sumPaid          = $totals['sumPaid'];
+        $sum_expected     = $totals['sum_expected'];
+        $sum_actual_costs = $totals['sum_actual_costs'];
+        $sum_refund_money = $totals['sum_refund_money'];
+        $sum_extra_money  = $totals['sum_extra_money'];
+
+        $perPage = (int) $request->input('per_page', 50);
+        if (!in_array($perPage, [25, 50, 100, 200], true)) {
+            $perPage = 50;
+        }
+
+        $tasks = $q->paginate($perPage)->withQueryString();
+
+        // AJAX partial mode: chỉ render phần bảng + mobile cards + phân trang, bỏ qua dropdowns/modals
+        if ($request->ajax() && $request->boolean('partial')) {
+            $mobileHtml     = view('account.task.partials._mobile_cards', compact('tasks', 'sum_actual_costs'))->render();
+            $tbodyHtml      = view('account.task.partials._rows', compact('tasks'))->render();
+            $paginationHtml = view('account.task.partials._pagination', compact('tasks'))->render();
+
+            return response()->json([
+                'ok'               => true,
+                'mobile_html'      => $mobileHtml,
+                'tbody_html'       => $tbodyHtml,
+                'pagination_html'  => $paginationHtml,
+                'has_rows'         => $tasks->count() > 0,
+                'total_rows'       => $tasks->total(),
+                'active_report_id' => $selectedReportId ? (string) $selectedReportId : '',
+                'sums' => [
+                    'sum_total'        => number_format($sumTotal, 0, ',', '.'),
+                    'sum_paid'         => number_format($sumPaid, 0, ',', '.'),
+                    'sum_expected'     => number_format($sum_expected, 0, ',', '.'),
+                    'sum_actual_costs' => number_format($sum_actual_costs, 0, ',', '.'),
+                    'sum_refund_money' => number_format($sum_refund_money, 0, ',', '.'),
+                    'sum_extra_money'  => number_format($sum_extra_money, 0, ',', '.'),
+                ],
+            ]);
+        }
+
+        // Render filter options (chỉ select các cột cần thiết + eager load department tránh N+1)
+        $reports  = Report::select('id', 'name', 'time_start', 'time_end')->orderByDesc('id')->get();
+        $users    = User::with('department:id,name')
+            ->select('id', 'yourname', 'department_id', 'employee_code')
+            ->orderBy('yourname')
+            ->get();
+        $posts    = Post::where('sort_by', 'Product')->select('id', 'name')->orderBy('name')->get();
+        $channels = Channel::select('id', 'parent', 'name')->get();
+        $channelsOptions = TreeHelper::buildOptions($channels, 0, '', $request->channel_id);
 
         $departmentOptions = TreeHelper::buildOptions(
             $departments,
@@ -226,7 +269,106 @@ class ExpenseController extends Controller
             'pageTitle',
             'excelFilename',
             'isNsDebt',
+            'perPage'
         ));
+    }
+
+    public function exportActualCosts(Request $request)
+    {
+        set_time_limit(0);
+
+        $maxReportId = Report::max('id');
+        $selectedReportId = $request->has('report_id')
+            ? ($request->filled('report_id') ? (int)$request->report_id : null)
+            : ($maxReportId ? (int)$maxReportId : null);
+
+        $departments = Department::select('id', 'parent', 'name')->get();
+        $q = $this->buildActualCostsQuery($request, $departments, $selectedReportId);
+        $totals = $this->calculateActualCostsTotals($q);
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Danh sach MKT');
+
+        $headers = [
+            'Duyệt',
+            'Họ & Tên',
+            'Phòng / nhóm',
+            'Dự án',
+            'Kênh',
+            'Tổng tiền',
+            'Tiền nộp',
+            'Đóng tiền',
+            'Thực tế',
+            'Trả lại',
+            'Đóng thêm',
+            'Tất toán',
+            'Ghi chú',
+        ];
+        $sheet->fromArray($headers, null, 'A1');
+
+        // Dòng tổng cộng
+        $sheet->fromArray([
+            'TỔNG',
+            '',
+            '',
+            '',
+            '',
+            $totals['sumTotal'],
+            $totals['sumPaid'],
+            $totals['sum_expected'],
+            $totals['sum_actual_costs'],
+            $totals['sum_refund_money'],
+            $totals['sum_extra_money'],
+            '',
+            '',
+        ], null, 'A2');
+
+        $sheet->getStyle('A1:M2')->getFont()->setBold(true);
+
+        $rowIndex = 3;
+        $q->chunk(1000, function ($chunk) use ($sheet, &$rowIndex) {
+            foreach ($chunk as $task) {
+                $expected = (float) ($task->expected_costs ?? 0);
+                $days     = (float) ($task->days ?? 0);
+                $rate     = (float) ($task->rate ?? 0);
+                $rowTotal = $expected * $days;
+                $rowPaid  = $rowTotal * (1 - $rate / 100);
+
+                $sheet->fromArray([
+                    ((int) ($task->approved ?? 0) === 1) ? 'Đã duyệt' : 'Chưa duyệt',
+                    $task->handler->yourname ?? '',
+                    $task->department->name ?? '',
+                    $task->Post->name ?? '',
+                    $task->channel->name ?? '',
+                    $rowTotal,
+                    $rowPaid,
+                    ((int) ($task->paid ?? 0) === 1) ? 'Đã đóng' : 'Chưa đóng',
+                    (float) ($task->actual_costs ?? 0),
+                    (float) ($task->refund_money ?? 0),
+                    (float) ($task->extra_money ?? 0),
+                    ((int) ($task->settled ?? 0) === 1) ? 'Đã tất toán' : 'Chưa',
+                    $task->content ?? '',
+                ], null, 'A' . $rowIndex);
+
+                $rowIndex++;
+            }
+        });
+
+        if ($rowIndex > 2) {
+            $lastRow = $rowIndex - 1;
+            $sheet->getStyle("F2:G{$lastRow}")->getNumberFormat()->setFormatCode('#,##0');
+            $sheet->getStyle("I2:K{$lastRow}")->getNumberFormat()->setFormatCode('#,##0');
+        }
+
+        $filename = 'tasks_' . date('Ymd_His') . '.xlsx';
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
     }
 
     public function nsDebt(Request $request)
